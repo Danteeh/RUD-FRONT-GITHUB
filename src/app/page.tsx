@@ -1,95 +1,96 @@
-import Image from "next/image";
-import styles from "./page.module.css";
+"use client";
+import React, { useState } from "react";
+import Link from "next/link";
+import styles from "../assets/page.module.css";
+import { Table, TableTr } from "../components/Table";
 
 export default function Home() {
-  return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol>
-          <li>
-            Get started by editing <code>src/app/page.tsx</code>.
-          </li>
-          <li>Save and see your changes instantly.</li>
-        </ol>
+  const headers = [
+    "Apellidos, Nombres",
+    "Materia",
+    "Facultad",
+    "FechaRef",
+    "Calificación",
+    "Acción",
+  ];
 
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-            className={styles.secondary}
-          >
-            Read our docs
-          </a>
+  const data = [
+    {
+      name: "Rodríguez, Juan",
+      subject: "Matemáticas",
+      faculty: "Facultad de Ingeniería",
+      date: "2024-11-29",
+      grade: 4.5,
+      id: 1,
+    },
+    {
+      name: "Pérez, Ana",
+      subject: "Física",
+      faculty: "Facultad de Ciencias",
+      date: "2024-11-28",
+      grade: 4.8,
+      id: 2,
+    },
+  ];
+
+  const [search, setSearch] = useState(""); // Estado para el texto de búsqueda
+  const [filteredData, setFilteredData] = useState(data); // Estado para la lista filtrada
+
+  const handleSearch = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const value = event.target.value.toLowerCase();
+    setSearch(value);
+    setFilteredData(
+      data.filter(
+        (professor) =>
+          professor.name.toLowerCase().includes(value) ||
+          professor.subject.toLowerCase().includes(value) ||
+          professor.faculty.toLowerCase().includes(value)
+      )
+    );
+  };
+
+  return (
+    <div className={styles.containergrid}>
+      <div className={styles.encabezado}>
+        <h1 className={styles.title}>ReferenciasUD</h1>
+        <Link href="/infopagina">
+          <button className={styles.button}>Sobre la Página</button>
+        </Link>
+      </div>
+
+      <main className={styles.main}>
+        <h1 className={styles.subtitle1}>Referencias Profesores</h1>
+        <h1 className={styles.subtitle1}>Universidad Distrital</h1>
+
+        <div className={styles.containerflex}>
+          <h1 className={styles.subtitle2}>Buscar profesor: </h1>
+          <input
+            type="text"
+            className={styles.textinput}
+            placeholder="Escribe un nombre"
+            value={search}
+            onChange={handleSearch} // Llama a la función al escribir
+          />
+        </div>
+        <div className={styles.containertable}>
+          <Table headers={headers}>
+            {filteredData.map((professor) => (
+              <TableTr key={professor.id}>
+                <td>{professor.name}</td>
+                <td>{professor.subject}</td>
+                <td>{professor.faculty}</td>
+                <td>{professor.date}</td>
+                <td>{professor.grade}</td>
+                <td>
+                  <Link href={`/detalle/${professor.id}`}>
+                    <button className={styles.button}>Ver</button>
+                  </Link>
+                </td>
+              </TableTr>
+            ))}
+          </Table>
         </div>
       </main>
-      <footer className={styles.footer}>
-        <a
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
     </div>
   );
 }

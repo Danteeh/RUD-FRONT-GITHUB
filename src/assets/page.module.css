@@ -7,12 +7,6 @@
   --button-secondary-hover: #f2f2f2;
 
   display: grid;
-  grid-template-rows: 20px 1fr 20px;
-  align-items: center;
-  justify-items: center;
-  min-height: 100svh;
-  padding: 80px;
-  gap: 64px;
   font-family: var(--font-geist-sans);
 }
 
@@ -28,10 +22,8 @@
 }
 
 .main {
-  display: flex;
-  flex-direction: column;
-  gap: 32px;
-  grid-row-start: 2;
+  display: grid; 
+  padding-left: 1rem; /* Asegura que el contenido esté alineado a la izquierda */
 }
 
 .main ol {
@@ -159,6 +151,103 @@ a.secondary {
     align-items: center;
     justify-content: center;
   }
+
+}
+
+.containergrid{
+  display: grid;
+}
+
+.containerflex{
+  display: flex
+}
+
+.encabezado {
+  display: flex;
+  justify-content: space-between; /* Distribuye los elementos a los extremos */
+  align-items: center; /* Alinea verticalmente */
+  width: 100%; /* Asegura que el contenedor ocupe todo el ancho */
+  padding: 0.5rem; /* Añade espacio alrededor */
+  background-color: #f5f5f5;
+  border-bottom: 1px solid #ddd;
+  margin-bottom: 10px; /* Ajusta el espacio debajo del encabezado */
+  box-sizing: border-box; /* Asegura que los bordes estén incluidos dentro del tamaño total */
+}
+
+.title {
+  font-size: 1.5rem;
+  grid-column-start: 1;
+  grid-column-end: 2;
+  font-weight: bold;
+  color: #333;
+  padding: 1rem; /* Añade algo de espacio interno */
+}
+.subtitle1 {
+  font-size: 50px;
+  font-weight: bold;
+  color: #ffffff;
+  margin-top: 10px; /* Establece el espacio superior a 10px */  
+}
+
+.subtitle2 {
+  font-size: 20px;
+  margin-top: 50px;
+  font-weight: normal;
+}
+
+.button {
+  padding: 0.5rem 1rem;
+  font-size: 1rem;
+  grid-column-start: 2;
+  grid-column-end: 3;
+  color: white;
+  background-color: #0070f3;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+  margin: 0 2rem 0 0; /* Añade margen derecho y elimina márgenes innecesarios */
+}
+
+.textinput{
+  margin-top: 40px;
+  margin-left: 10px;
+  padding: 0.5rem;
+  font-size: 1rem;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+  width: 400px; /* Ajusta el tamaño del campo de texto */
+  height: 40px;
+
+}
+
+.containertable {
+  margin-top: 40px;
+  background-color: #333; /* Fondo gris oscuro */
+  margin-right: 35px;
+}
+
+.containertable table {
+  width: 100%;
+  border-collapse: collapse; /* Colapsa los bordes */
+  background-color: #333; /* Fondo gris oscuro */
+}
+
+.containertable th, 
+.containertable td {
+  border: 1px solid #fff; /* Bordes blancos */
+  padding: 10px;
+  text-align: left;
+  color: #fff; /* Texto blanco */
+}
+
+.containertable th {
+  background-color: #444; /* Fondo de encabezado */
+  font-weight: bold;
+}
+
+.button:hover {
+  background-color: #005bb5;
 }
 
 @media (prefers-color-scheme: dark) {
