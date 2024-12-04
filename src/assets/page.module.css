@@ -154,24 +154,31 @@ a.secondary {
 
 }
 
-.containergrid{
+.containergrid {
   display: grid;
+  grid-template-columns: 1fr 1fr; /* Dos columnas iguales */
+  gap: 20px; /* Espacio entre elementos */
 }
 
-.containerflex{
-  display: flex
+.containerflex {
+  display: flex;
+  flex-direction: column;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  min-width: 300px;
 }
 
 .encabezado {
   display: flex;
-  justify-content: space-between; /* Distribuye los elementos a los extremos */
-  align-items: center; /* Alinea verticalmente */
-  width: 100%; /* Asegura que el contenedor ocupe todo el ancho */
-  padding: 0.5rem; /* Añade espacio alrededor */
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  padding: 0.5rem;
   background-color: #f5f5f5;
   border-bottom: 1px solid #ddd;
-  margin-bottom: 10px; /* Ajusta el espacio debajo del encabezado */
-  box-sizing: border-box; /* Asegura que los bordes estén incluidos dentro del tamaño total */
+  margin-bottom: 10px;
+  box-sizing: border-box;
 }
 
 .title {
@@ -180,13 +187,14 @@ a.secondary {
   grid-column-end: 2;
   font-weight: bold;
   color: #333;
-  padding: 1rem; /* Añade algo de espacio interno */
+  padding: 1rem;
 }
+
 .subtitle1 {
   font-size: 50px;
   font-weight: bold;
   color: #ffffff;
-  margin-top: 10px; /* Establece el espacio superior a 10px */  
+  margin-top: 10px;
 }
 
 .subtitle2 {
@@ -206,43 +214,44 @@ a.secondary {
   border-radius: 5px;
   cursor: pointer;
   transition: background-color 0.2s;
-  margin: 0 2rem 0 0; /* Añade margen derecho y elimina márgenes innecesarios */
+  margin: 0 2rem 0 0;
 }
 
-.textinput{
-  margin-top: 40px;
+.textinput {
+  margin-top: 10px;
   margin-left: 10px;
   padding: 0.5rem;
   font-size: 1rem;
+  align-items: center;
   border: 1px solid #ccc;
   border-radius: 5px;
-  width: 400px; /* Ajusta el tamaño del campo de texto */
+  text-align: center;
+  width: 400px;
   height: 40px;
-
 }
 
 .containertable {
   margin-top: 40px;
-  background-color: #333; /* Fondo gris oscuro */
+  background-color: #333;
   margin-right: 35px;
 }
 
 .containertable table {
   width: 100%;
-  border-collapse: collapse; /* Colapsa los bordes */
-  background-color: #333; /* Fondo gris oscuro */
+  border-collapse: collapse;
+  background-color: #333;
 }
 
-.containertable th, 
+.containertable th,
 .containertable td {
-  border: 1px solid #fff; /* Bordes blancos */
+  border: 1px solid #fff;
   padding: 10px;
   text-align: left;
-  color: #fff; /* Texto blanco */
+  color: #fff;
 }
 
 .containertable th {
-  background-color: #444; /* Fondo de encabezado */
+  background-color: #444;
   font-weight: bold;
 }
 
@@ -250,8 +259,84 @@ a.secondary {
   background-color: #005bb5;
 }
 
+.noResults {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  margin-top: 20px;
+}
+
+.noResults p {
+  font-size: 1rem;
+  color: #ffffff;
+  margin-bottom: 10px;
+}
+
+.noResults .button {
+  margin-top: 10px;
+  margin-left: 30px;
+  margin-bottom: 20px;
+  text-align: center;
+}
+
+.containerbuscar {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+}
+
+.containerbuscar .button {
+  margin-top: 85px;
+  margin-left: 15px;
+}
+
 @media (prefers-color-scheme: dark) {
   .logo {
     filter: invert();
   }
 }
+
+@media (max-width: 600px) {
+  .containergrid {
+    grid-template-columns: 1fr; /* Una sola columna */
+  }
+
+  .textinput {
+    width: 80%; /* Ajusta ancho en pantallas más pequeñas */
+  }
+
+  .containertable th, 
+  .containertable td {
+    font-size: 0.9rem; /* Reduce tamaño de texto */
+  }
+
+  .button {
+    font-size: 0.9rem;
+    padding: 0.4rem 0.8rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .subtitle1 {
+    font-size: 30px; /* Reduce tamaño del título */
+  }
+
+  .textinput {
+    width: 90%;
+    font-size: 0.8rem;
+  }
+
+  .containertable th, 
+  .containertable td {
+    font-size: 0.8rem;
+  }
+
+  .button {
+    font-size: 0.8rem;
+    padding: 0.3rem 0.7rem;
+  }
+}
+
+
+
