@@ -1,5 +1,5 @@
   "use client";
-  import React, { useState } from "react";
+  import React, { useEffect, useState } from "react";
   import Link from "next/link";
   import styles from "../assets/page.module.css";
   import { Table, TableTr } from "../components/Table";
@@ -33,7 +33,19 @@
     const [search, setSearch] = useState(""); // Texto de búsqueda
     const [filteredData, setFilteredData] = useState(data); // Lista filtrada
     const [showTable, setShowTable] = useState(false); // Mostrar/ocultar tabla
+    const [isMobile, setIsMobile] = useState(false);
 
+
+    useEffect(() => {
+      const handleResize = () => {
+        setIsMobile(window.innerWidth <= 768);
+      };
+  
+      handleResize(); // Detectar el tamaño inicial
+      window.addEventListener("resize", handleResize);
+      return () => window.removeEventListener("resize", handleResize);
+    }, []);
+    
     const handleInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
       setSearch(event.target.value);
     };
