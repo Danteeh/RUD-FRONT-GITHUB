@@ -1,5 +1,5 @@
   "use client";
-  import React, { useEffect, useState } from "react";
+  import React, {useState } from "react";
   import Link from "next/link";
   import styles from "../assets/page.module.css";
   import { Table, TableTr } from "../components/Table";
