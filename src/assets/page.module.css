@@ -289,6 +289,20 @@ a.secondary {
   margin-left: 15px;
 }
 
+.containerdetalle{
+  display: flex;
+  width: 100%;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  margin-top: 80px;
+}
+
+.containerdetalle .containerflex {
+  margin-left: 40px;
+
+}
+
 @media (prefers-color-scheme: dark) {
   .logo {
     filter: invert();
@@ -318,6 +332,30 @@ a.secondary {
     font-size: 0.9rem;
     padding: 0.4rem 0.8rem;
   }
+
+
+  .containerdetalle {
+    flex-direction: row; /* Mantén los elementos en fila */
+    justify-content: space-between; /* Espacio entre los bloques */
+    align-items: center; /* Alineación vertical */
+  }
+
+  .containerdetalle .containerflex {
+    align-items: flex-start; /* Alinea los textos al lado izquierdo */
+    text-align: left; /* Asegúrate de que el texto esté alineado a la izquierda */
+    font-size: 0.9rem;
+  }
+
+  .containerdetalle h1 {
+    align-self: center; /* Asegura que la calificación permanezca centrada */
+    text-align: center; /* Centra el texto de la calificación */
+  }
+
+  .containerdetalle .button {
+    align-self: center; /* Centra el botón en el eje vertical */
+    margin-left: 0px; /* Añade espacio si es necesario */
+  }
+
 }
 
 @media (max-width: 480px) {
@@ -376,6 +414,36 @@ a.secondary {
     flex-wrap: wrap;
     align-items: center;
   }
+  .containerdetalle {
+    display: grid; /* Usa grid para control preciso */
+    grid-template-columns: 1fr auto; /* Una columna para texto, otra para el botón */
+    gap: 8px; /* Espacio entre las celdas */
+    align-items: center; /* Alinea verticalmente al centro */
+  }
+
+  .containerdetalle .containerflex {
+    display: flex;
+    flex-direction: column; /* Asegura que los textos estén en columnas */
+    gap: 4px; /* Espacio entre líneas */
+    align-items: flex-start; /* Alinea el contenido a la izquierda */
+    width: 100%; /* Ocupa todo el ancho disponible */
+  }
+
+  .containerdetalle h1 {
+    font-size: 2rem; /* Ajusta el tamaño de la calificación */
+    margin: 0; /* Elimina márgenes */
+    text-align: left; /* Asegura alineación a la izquierda */
+  }
+
+  .containerdetalle .button {
+    grid-column: 2; /* Coloca el botón en la segunda columna */
+    justify-self: center; /* Alinea el botón al extremo derecho */
+    margin-left: 8px; /* Espacio respecto a los textos */
+    align-self: center; /* Centra verticalmente el botón */
+    padding: 0.8rem; /* Tamaño del botón ajustado */
+    font-size: 0.7rem; /* Reduce ligeramente el texto */
+  }
+
 }
 
 
