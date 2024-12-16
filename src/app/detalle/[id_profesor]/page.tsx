@@ -62,7 +62,7 @@ export default function DetalleProfesor() {
         </div>
 
         <div className={styles.containerflex}>
-          <Link href="/detalle/1">
+          <Link href="/formulario">
             <button className={styles.button}>Califica a este docente</button>
           </Link>
         </div>

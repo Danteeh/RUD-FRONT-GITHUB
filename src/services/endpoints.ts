@@ -1,6 +1,7 @@
 import axios from "axios";
 import {Profesor} from "./profesor";
 import {Referencia} from "./referencia";
+
 //GET
   export async function getProfesores(): Promise<any> {
     const response = await axios.get("http://localhost:8080/apirud/v1/profesor");

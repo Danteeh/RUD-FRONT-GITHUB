@@ -3,7 +3,7 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import styles from "../assets/page.module.css";
 import { Table, TableTr } from "../components/Table";
-import { getProfesores } from "../services/endpoints"; // Asegúrate de que la ruta sea correcta
+import { getProfesores } from "../services/endpoints";
 
 export default function Home() {
   const headers = [
@@ -110,7 +110,7 @@ export default function Home() {
             ) : (
               <div className={styles.noResults}>
                 <p>No se encontró el profesor.</p>
-                <Link href="/detalle/1">
+                <Link href="/formulario">
                   <button className={styles.button}>Llenar Formulario</button>
                 </Link>
               </div>

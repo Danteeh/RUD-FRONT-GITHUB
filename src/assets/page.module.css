@@ -303,6 +303,55 @@ a.secondary {
 
 }
 
+.containerformulario{
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  margin-top: 50px;
+  margin-left: 50px;
+}
+
+.filaformulario{
+  display: flex;
+  flex-direction: row;
+}
+
+.filaformulario h2{
+  margin-top: 15px;
+}
+
+.filaformulario input{
+  width: min-content;
+}
+
+.starRating {
+  display: flex;
+  gap: 5px;
+}
+
+.fullStar {
+  color: gold;
+  cursor: pointer;
+}
+
+.halfStar {
+  color: gold;
+  background: linear-gradient(to right, gold 50%, #ccc 50%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  cursor: pointer;
+}
+
+.emptyStar {
+  color: #ccc;
+  cursor: pointer;
+}
+
+.starRating span:hover {
+  color: orange;
+}
+
 @media (prefers-color-scheme: dark) {
   .logo {
     filter: invert();
