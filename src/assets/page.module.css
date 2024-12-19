@@ -303,6 +303,27 @@ a.secondary {
 
 }
 
+.containerreferencias {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-top: 50px;
+}
+
+.referencia {
+  display: flex;
+  justify-content: space-between;
+  border: 1px solid #ccc;
+  padding: 1rem;
+  border-radius: 8px;
+}
+
+.columna1,
+.columna2 {
+  flex: 1;
+  margin-right: 1rem;
+}
+
 .containerformulario{
   display: flex;
   flex-direction: column;
@@ -325,32 +346,56 @@ a.secondary {
   width: min-content;
 }
 
+/* Estilos de StarRating */
 .starRating {
   display: flex;
   gap: 5px;
 }
 
-.fullStar {
-  color: gold;
+.star {
+  font-size: 2rem;
+  color: #ccc; /* Color gris predeterminado */
+  cursor: pointer;
+  transition: color 0.3s ease-in-out;
+}
+
+.star.active {
+  color: gold; /* Color dorado para estrellas activas */
+}
+
+.star:hover {
+  color: orange; /* Color naranja al pasar el cursor */
+}
+
+.pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.paginationIndicator {
+  font-size: 1rem;
+  font-weight: bold;
+  color: #333;
+}
+
+.pagination button {
+  padding: 0.5rem 1rem;
+  background-color: #0070f3;
+  color: white;
+  border: none;
+  border-radius: 4px;
   cursor: pointer;
 }
 
-.halfStar {
-  color: gold;
-  background: linear-gradient(to right, gold 50%, #ccc 50%);
-  background-clip: text;
-  -webkit-background-clip: text;
-  cursor: pointer;
+.pagination button:disabled {
+  background-color: #ccc;
+  cursor: not-allowed;
 }
 
-.emptyStar {
-  color: #ccc;
-  cursor: pointer;
-}
 
-.starRating span:hover {
-  color: orange;
-}
 
 @media (prefers-color-scheme: dark) {
   .logo {

@@ -4,22 +4,22 @@ import {Referencia} from "./referencia";
 
 //GET
   export async function getProfesores(): Promise<any> {
-    const response = await axios.get("http://localhost:8080/apirud/v1/profesor");
+    const response = await axios.get("https://app-rud-web-2c904861bbeb.herokuapp.com/apirud/v1/profesor");
     return response;
   }
 
   export async function getProfesor(profesorId: String): Promise<any> {
-    const response = await axios.get(`http://localhost:8080/apirud/v1/profesor/${profesorId}`);
+    const response = await axios.get(`https://app-rud-web-2c904861bbeb.herokuapp.com/apirud/v1/profesor/${profesorId}`);
     return response;
   }
 
   export async function getReferencias(): Promise<any> {
-    const response = await axios.get("http://localhost:8080/api/v1/referencia");
+    const response = await axios.get("https://app-rud-web-2c904861bbeb.herokuapp.com/api/v1/referencia");
     return response;
   }
 
-  export async function getReferencia(profesorId: String): Promise<any> {
-    const response = await axios.get(`http://localhost:8080/api/v1/referencia/profesor/${profesorId}`);
+  export async function getRefDocente(profesorId: String): Promise<any> {
+    const response = await axios.get(`https://app-rud-web-2c904861bbeb.herokuapp.com/api/v1/referencia/profesor/${profesorId}`);
     return response;
   }
 
@@ -27,7 +27,7 @@ import {Referencia} from "./referencia";
   export async function addProfesor(profesor: Profesor): Promise<any> {
     const response = await axios({
       method: 'post',
-      url: 'http://localhost:8080/apirud/v1/profesor',
+      url: 'https://app-rud-web-2c904861bbeb.herokuapp.com/apirud/v1/profesor',
       headers: { 'Content-Type': 'application/json' },
       data: profesor
     });
@@ -37,7 +37,7 @@ import {Referencia} from "./referencia";
   export async function addReferencia(referencia: Referencia): Promise<any> {
     const response = await axios({
       method: 'post',
-      url: 'http://localhost:8080/api/v1/referencia',
+      url: 'https://app-rud-web-2c904861bbeb.herokuapp.com/api/v1/referencia',
       headers: { 'Content-Type': 'application/json' },
       data: referencia
     });

@@ -7,6 +7,6 @@ export interface Referencia {
     promedio:   number;
 },
     texto:      string;
-    fechahora:  string;
+    fechahora?: number | null; // Permitir que sea opcional o nulo
     puntaje:    number;
 }

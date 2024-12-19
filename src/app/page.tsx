@@ -18,6 +18,8 @@ export default function Home() {
   const [profesores, setProfesores] = useState([]); // Lista de profesores desde el backend
   const [filteredData, setFilteredData] = useState([]); // Lista filtrada
   const [showTable, setShowTable] = useState(false); // Mostrar/ocultar tabla
+  const [currentPage, setCurrentPage] = useState(1); // Página actual
+  const recordsPerPage = 20; // Número de registros por página
 
   // Carga inicial de datos
   useEffect(() => {
@@ -44,14 +46,32 @@ export default function Home() {
     );
     setFilteredData(results);
     setShowTable(true);
+    setCurrentPage(1); // Reinicia la página al buscar
   };
+
+  const handleNextPage = () => {
+    setCurrentPage((prevPage) => prevPage + 1);
+  };
+
+  const handlePreviousPage = () => {
+    setCurrentPage((prevPage) => Math.max(prevPage - 1, 1));
+  };
+
+  const paginatedData = filteredData.slice(
+    (currentPage - 1) * recordsPerPage,
+    currentPage * recordsPerPage
+  );
+
+  const totalPages = Math.ceil(filteredData.length / recordsPerPage);
 
   const namesList = profesores.map((profesor: any) => profesor.nombre); // Lista para autocompletado
 
   return (
     <div className={styles.containerflex}>
       <div className={styles.encabezado}>
-        <h1 className={styles.title}>ReferenciasUD</h1>
+        <Link href="/">
+          <h1 className={styles.title}>ReferenciasUD</h1>
+        </Link>
         <Link href="/infopagina">
           <button className={styles.button}>Sobre la Página</button>
         </Link>
@@ -91,14 +111,14 @@ export default function Home() {
 
         {showTable && (
           <div className={styles.containertable}>
-            {filteredData.length > 0 ? (
+            {paginatedData.length > 0 ? (
               <Table headers={headers}>
-                {filteredData.map((profesor: any) => (
+                {paginatedData.map((profesor: any) => (
                   <TableTr key={profesor.id}>
                     <td>{profesor.nombre}</td>
                     <td>{profesor.facultad}</td>
                     <td>{profesor.date || "N/A"}</td>
-                    <td>{profesor.promedio || "N/A"}</td>
+                    <td>{profesor.promedio}</td>
                     <td>
                       <Link href={`/detalle/${profesor.id}`}>
                         <button className={styles.button}>Ver</button>
@@ -113,6 +133,29 @@ export default function Home() {
                 <Link href="/formulario">
                   <button className={styles.button}>Llenar Formulario</button>
                 </Link>
+              </div>
+            )}
+
+            {/* Paginación */}
+            {filteredData.length > recordsPerPage && (
+              <div className={styles.pagination}>
+                <button
+                  onClick={handlePreviousPage}
+                  disabled={currentPage === 1}
+                  className={styles.button}
+                >
+                  Anterior
+                </button>
+                <span>
+                  Página {currentPage} de {totalPages}
+                </span>
+                <button
+                  onClick={handleNextPage}
+                  disabled={currentPage === totalPages}
+                  className={styles.button}
+                >
+                  Siguiente
+                </button>
               </div>
             )}
           </div>
