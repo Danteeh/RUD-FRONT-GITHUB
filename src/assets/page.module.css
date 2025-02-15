@@ -395,6 +395,10 @@ a.secondary {
   cursor: not-allowed;
 }
 
+.containerinfopagina{
+  display: flex;
+  flex-direction: column;
+}
 
 
 @media (prefers-color-scheme: dark) {
