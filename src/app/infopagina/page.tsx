@@ -17,17 +17,27 @@ export default function InfoPagina() {
 
       <div className={styles.containerinfopagina}>
 
-        <h1>Hola</h1>
         <p>Somos un grupo de desarrolladores que creamos este espacio pensando en ayudarte 
-          a tomar mejores decisiones al momento de inscribir materias. Aquí puedes encontrar referencias de docentes de la Universidad Distrital Francisco José de Caldas, 
+          a tomar mejores decisiones al momento de inscribir materias. <br/>Aquí puedes encontrar referencias de docentes de la Universidad Distrital Francisco José de Caldas, 
           compartir las tuyas de forma anónima llenando un formulario, y votar las existentes con likes o 
-          dislikes.
+          dislikes. <br/>   
+        Para mantener el sitio en línea y cubrir gastos como el servidor y la base de datos, incluremos anuncios en próximas entregas.<br/><br/> 
+        A continuación encontraras un tutorial de como usar la página:
         </p>
 
-        <p>
-        Para mantener el sitio en línea y cubrir gastos como el servidor y la base de datos, incluimos
-        algunos anuncios. A continuación encontraras un tutorial de como usar la página.
-        </p>
+        <div className={styles.videoContainer}>
+          <iframe 
+            width="560" 
+            height="315" 
+            src="https://www.youtube.com/embed/pZ-oEuWMszs" 
+            title="Tutorial de Uso" 
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+            allowFullScreen
+          ></iframe>
+        </div>
+
+        <p>Si gustas puedes invitarnos un café: </p>
+      
       </div>
 
   </div>

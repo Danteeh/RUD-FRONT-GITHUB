@@ -44,6 +44,18 @@ import {Referencia} from "./referencia";
     return response;
   }
 
+// PUT para like
+export async function putLikeReferencia(id: String) {
+  const response = await axios.put(`https://app-rud-web-2c904861bbeb.herokuapp.com/api/v1/referencia/${id}/like`);
+  return response;
+}
+
+// PUT para dislike
+export async function putDislikeReferencia(id: String) {
+  const response = await axios.put(`https://app-rud-web-2c904861bbeb.herokuapp.com/api/v1/referencia/${id}/dislike`);
+  return response;
+}
+
 //DELETE
 
   export async function deleteProfesor(profesorId: String): Promise<any> {

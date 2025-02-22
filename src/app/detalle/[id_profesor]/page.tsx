@@ -3,13 +3,18 @@ import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import styles from "../../../assets/page.module.css";
-import { getProfesor, getRefDocente } from "../../../services/endpoints";
+import { 
+  getProfesor, 
+  getRefDocente, 
+  putLikeReferencia, 
+  putDislikeReferencia 
+} from "../../../services/endpoints";
 
 export default function DetalleProfesor() {
   const { id_profesor } = useParams();
-  const [profesor, setProfesor] = useState(null); // Estado para almacenar los datos del profesor
-  const [referencias, setReferencias] = useState([]); // Estado para almacenar referencias
-  const [loading, setLoading] = useState(true); // Estado para manejar el loading
+  const [profesor, setProfesor] = useState(null);
+  const [referencias, setReferencias] = useState([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const profesorId = Array.isArray(id_profesor) ? id_profesor[0] : id_profesor;
@@ -22,7 +27,11 @@ export default function DetalleProfesor() {
         ]);
 
         setProfesor(profesorResponse.data);
-        setReferencias(referenciasResponse.data); // No se ordenan por puntaje
+        // Ordenar referencias por la suma de likes y dislikes de mayor a menor
+        const refsOrdenadas = [...referenciasResponse.data].sort(
+          (a, b) => (b.likes + b.dislikes) - (a.likes + a.dislikes)
+        );
+        setReferencias(refsOrdenadas);
         setLoading(false);
       } catch (error) {
         console.error("Error al obtener los datos:", error);
@@ -32,6 +41,36 @@ export default function DetalleProfesor() {
 
     fetchData();
   }, [id_profesor]);
+
+  const handleLike = async (refId) => {
+    try {
+      await putLikeReferencia(refId);
+      setReferencias((prev) => {
+        const newState = prev.map((ref) =>
+          ref.id === refId ? { ...ref, likes: ref.likes + 1 } : ref
+        );
+        newState.sort((a, b) => (b.likes + b.dislikes) - (a.likes + a.dislikes));
+        return newState;
+      });
+    } catch (error) {
+      console.error("Error al dar like:", error);
+    }
+  };
+
+  const handleDislike = async (refId) => {
+    try {
+      await putDislikeReferencia(refId);
+      setReferencias((prev) => {
+        const newState = prev.map((ref) =>
+          ref.id === refId ? { ...ref, dislikes: ref.dislikes + 1 } : ref
+        );
+        newState.sort((a, b) => (b.likes + b.dislikes) - (a.likes + a.dislikes));
+        return newState;
+      });
+    } catch (error) {
+      console.error("Error al dar dislike:", error);
+    }
+  };
 
   if (loading) {
     return (
@@ -64,8 +103,7 @@ export default function DetalleProfesor() {
         <div className={styles.containerflex}>
           <h1>{profesor.promedio}/50</h1>
           <h2>{profesor.nombre}</h2>
-          <h3>{profesor.numeroReferencias || "0"} referencias</h3>
-          <h3>{profesor.recomendacion || "0%"} lo recomienda</h3>
+          <h3>{referencias.length} referencias</h3>
           <p>ID del Profesor: {id_profesor}</p>
         </div>
 
@@ -84,15 +122,26 @@ export default function DetalleProfesor() {
                 <strong>Calificación:</strong> {referencia.puntaje}
               </p>
               <p>
-                <strong>¿Lo recomienda?:</strong>{" "}
+                <strong>¿Recomendaría ver la materia con el profesor?:</strong>{" "}
                 {referencia.puntaje > 25 ? "Sí" : "No"}
               </p>
-              <button className={styles.button}>Like 👍</button>
-              <button className={styles.button}>Dislike 👎</button>
+              <button
+                className={styles.button}
+                onClick={() => handleLike(referencia.id)}
+              >
+                {referencia.likes} 👍
+              </button>
+              <button
+                className={styles.button}
+                onClick={() => handleDislike(referencia.id)}
+              >
+                {referencia.dislikes} 👎
+              </button>
             </div>
             <div className={styles.columna2}>
               <p>
-                <strong>Fecha:</strong> {new Date(referencia.fechaHora).toLocaleString()}
+                <strong>Fecha:</strong>{" "}
+                {new Date(referencia.fechaHora).toLocaleDateString("es-ES")}
               </p>
               <p>
                 <strong>Materia:</strong> {referencia.materia}

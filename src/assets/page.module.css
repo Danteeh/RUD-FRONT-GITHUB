@@ -228,6 +228,20 @@ a.secondary {
   height: 40px;
 }
 
+.comentario {
+  margin-top: 10px;
+  margin-left: 10px;
+  margin-bottom: 15px;
+  padding: 0.5rem;
+  font-size: 1rem;
+  align-items: start;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+  text-align: start;
+  width: 600px;
+  height: 160px;
+}
+
 .containertable {
   margin-top: 40px;
   background-color: #333;
@@ -308,6 +322,9 @@ a.secondary {
   flex-direction: column;
   gap: 1rem;
   margin-top: 50px;
+  margin-bottom: 50px;
+  margin-left: 10px;
+  margin-right: 10px
 }
 
 .referencia {
@@ -336,6 +353,21 @@ a.secondary {
 .filaformulario{
   display: flex;
   flex-direction: row;
+}
+
+.filaforrecomendacion{
+  display: flex;
+  flex-direction: row;
+  width: auto;
+}
+.filaforrecomendacion input{
+  width: min-content;
+}
+
+.columnaformulario{
+  display: flex;
+  flex-direction: column;
+  margin-top: 10px;
 }
 
 .filaformulario h2{
@@ -398,6 +430,33 @@ a.secondary {
 .containerinfopagina{
   display: flex;
   flex-direction: column;
+  margin-top: 50px;
+  margin-left: 30px;
+  margin-bottom: 50px;
+  align-items: left;
+  width: 80%;
+  font-size: 20px;
+}
+
+.videoContainer {
+  margin: 20px 0;
+  display: flex;
+  justify-content: center;
+}
+
+.mensajeExito {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  background-color: #4caf50;
+  color: white;
+  padding: 1rem;
+  border-radius: 5px;
+  z-index: 1000;
+}
+.containerreferencias .button{
+  margin-top: 10px;
+  background-color: black;
 }
 
 
@@ -407,7 +466,7 @@ a.secondary {
   }
 }
 
-@media (max-width: 600px) {
+@media (max-width: 680px) {
   .containergrid {
     grid-template-columns: 1fr; /* Una sola columna */
   }
@@ -415,6 +474,23 @@ a.secondary {
   .textinput {
     width: 90%; /* Ajusta ancho en pantallas más pequeñas */
   }
+
+  .encabezado{
+    display: flex;
+    align-items: center;
+    width: 100%;
+    background-color: #f5f5f5;
+    border-bottom: 1px solid #ddd;
+    margin-bottom: 10px;
+  }
+
+  .containerflex {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
   .title{
     align-items: center;
     justify-content: center;
@@ -454,6 +530,21 @@ a.secondary {
     margin-left: 0px; /* Añade espacio si es necesario */
   }
 
+  .containerformulario{
+    flex-direction: column;
+    margin-top: 20px;
+    margin-left: 10px;
+    margin-right: 10px;
+    font-size: 12px;
+    margin-inline: 40px;
+  }
+  .containerformulario .filaforrecomendacion .textinput{
+    width: 80px; /* Aproximadamente igual al largo del hint */
+    padding: 0px;
+  }
+  .comentario{
+    width: auto;
+  }
 }
 
 @media (max-width: 480px) {
@@ -540,6 +631,15 @@ a.secondary {
     align-self: center; /* Centra verticalmente el botón */
     padding: 0.8rem; /* Tamaño del botón ajustado */
     font-size: 0.7rem; /* Reduce ligeramente el texto */
+  }
+
+  .containerreferencias {
+    font-size: 15px;
+  }
+
+  .containerreferencias .button{
+    padding: 4px;
+    background-color: black;
   }
 
 }

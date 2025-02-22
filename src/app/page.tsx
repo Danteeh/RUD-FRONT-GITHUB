@@ -3,7 +3,16 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import styles from "../assets/page.module.css";
 import { Table, TableTr } from "../components/Table";
-import { getProfesores } from "../services/endpoints";
+import { getProfesores, getRefDocente } from "../services/endpoints";
+
+// Función para obtener la fecha más reciente de un arreglo de referencias
+const obtenerFechaMasReciente = (referencias) => {
+  if (!referencias || referencias.length === 0) return "N/A";
+  const fechas = referencias.map((ref) => new Date(ref.fechaHora).getTime());
+  const maxTimestamp = Math.max(...fechas);
+  const fechaMasReciente = new Date(maxTimestamp);
+  return fechaMasReciente.toLocaleDateString("es-ES");
+};
 
 export default function Home() {
   const headers = [
@@ -14,21 +23,21 @@ export default function Home() {
     "Acción",
   ];
 
-  const [search, setSearch] = useState(""); // Texto de búsqueda
-  const [profesores, setProfesores] = useState([]); // Lista de profesores desde el backend
-  const [filteredData, setFilteredData] = useState([]); // Lista filtrada
-  const [showTable, setShowTable] = useState(false); // Mostrar/ocultar tabla
-  const [currentPage, setCurrentPage] = useState(1); // Página actual
-  const recordsPerPage = 20; // Número de registros por página
+  const [search, setSearch] = useState("");
+  const [profesores, setProfesores] = useState([]); // Lista completa de docentes (sin fechaRef aún)
+  const [filteredData, setFilteredData] = useState([]); // Lista filtrada para la tabla
+  const [showTable, setShowTable] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const recordsPerPage = 20;
 
-  // Carga inicial de datos
+  // Cargar la lista de docentes (básica) de forma inmediata para el autocompletado
   useEffect(() => {
     const fetchProfesores = async () => {
       try {
         const response = await getProfesores();
-        const profesoresData = response.data; // Asegúrate de que esto coincida con el formato de tu API
+        const profesoresData = response.data;
         setProfesores(profesoresData);
-        setFilteredData(profesoresData); // Mostrar todos inicialmente
+        setFilteredData(profesoresData);
       } catch (error) {
         console.error("Error al obtener profesores:", error);
       }
@@ -36,17 +45,50 @@ export default function Home() {
     fetchProfesores();
   }, []);
 
-  const handleInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+  // Cada vez que cambie la página visible, se obtienen las referencias solo para esos docentes
+  useEffect(() => {
+    const fetchReferencesForPage = async () => {
+      const updatedTeachers = await Promise.all(
+        paginatedData.map(async (teacher) => {
+          // Si ya se cargó la fecha, se omite la llamada
+          if (teacher.fechaRef) return teacher;
+          try {
+            const refResponse = await getRefDocente(teacher.id);
+            const fechaRef = obtenerFechaMasReciente(refResponse.data);
+            return { ...teacher, fechaRef };
+          } catch (error) {
+            console.error("Error al obtener referencias para el profesor", teacher.id, error);
+            return { ...teacher, fechaRef: "N/A" };
+          }
+        })
+      );
+      // Actualizamos los docentes filtrados con la fecha obtenida
+      setFilteredData((prevTeachers) =>
+        prevTeachers.map((teacher) => {
+          const updated = updatedTeachers.find((t) => t.id === teacher.id);
+          return updated || teacher;
+        })
+      );
+    };
+
+    // Si se muestra la tabla y hay docentes en la página, se hace la llamada
+    if (showTable && paginatedData.length > 0) {
+      fetchReferencesForPage();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentPage, showTable]);
+
+  const handleInputChange = (event) => {
     setSearch(event.target.value);
   };
 
   const handleSearch = () => {
-    const results = profesores.filter((profesor: any) =>
+    const results = profesores.filter((profesor) =>
       profesor.nombre.toLowerCase().includes(search.toLowerCase())
     );
     setFilteredData(results);
     setShowTable(true);
-    setCurrentPage(1); // Reinicia la página al buscar
+    setCurrentPage(1);
   };
 
   const handleNextPage = () => {
@@ -64,7 +106,7 @@ export default function Home() {
 
   const totalPages = Math.ceil(filteredData.length / recordsPerPage);
 
-  const namesList = profesores.map((profesor: any) => profesor.nombre); // Lista para autocompletado
+  const namesList = profesores.map((profesor) => profesor.nombre);
 
   return (
     <div className={styles.containerflex}>
@@ -101,7 +143,6 @@ export default function Home() {
               ))}
             </datalist>
           </div>
-
           <div>
             <button className={styles.button} onClick={handleSearch}>
               Buscar
@@ -113,11 +154,11 @@ export default function Home() {
           <div className={styles.containertable}>
             {paginatedData.length > 0 ? (
               <Table headers={headers}>
-                {paginatedData.map((profesor: any) => (
+                {paginatedData.map((profesor) => (
                   <TableTr key={profesor.id}>
                     <td>{profesor.nombre}</td>
                     <td>{profesor.facultad}</td>
-                    <td>{profesor.date || "N/A"}</td>
+                    <td>{profesor.fechaRef || "Cargando..."}</td>
                     <td>{profesor.promedio}</td>
                     <td>
                       <Link href={`/detalle/${profesor.id}`}>
@@ -136,7 +177,6 @@ export default function Home() {
               </div>
             )}
 
-            {/* Paginación */}
             {filteredData.length > recordsPerPage && (
               <div className={styles.pagination}>
                 <button
