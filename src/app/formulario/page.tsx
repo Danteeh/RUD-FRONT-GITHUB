@@ -94,12 +94,12 @@ export default function Formulario() {
       const profesorSeleccionado = profesores.find(
         (profesor) => profesor.nombre === formValues.nombre
       );
-
+  
       if (!profesorSeleccionado) {
         alert("Por favor selecciona un nombre de profesor válido.");
         return;
       }
-
+  
       const referencia = {
         id: 0,
         profesor: {
@@ -107,17 +107,22 @@ export default function Formulario() {
           nombre: formValues.nombre,
           facultad: formValues.facultad,
           promedio: calificacionMultiplicada,
+          // Se conserva la lista de materias en el objeto profesor si es necesario
           materias: [formValues.materia],
         },
         texto: formValues.comentario,
         fechaHora: new Date().toISOString(),
         puntaje: calificacionMultiplicada,
+        // Nuevo campo a nivel de referencia:
+        materia: formValues.materia,
+        likes: 0,
+        dislikes: 0,
       };
-
+  
       console.log("Referencia a enviar:", JSON.stringify(referencia, null, 2));
       const response = await addReferencia(referencia);
       console.log("Referencia añadida con éxito:", response.data);
-
+  
       // Mostrar mensaje de éxito y limpiar el formulario
       setMensajeExito("Referencia subida con exito");
       setFormValues({
@@ -130,7 +135,7 @@ export default function Formulario() {
         periodo: "",
         comentario: "",
       });
-
+  
       // Ocultar mensaje después de 3 segundos
       setTimeout(() => setMensajeExito(""), 3000);
     } catch (error) {

@@ -15,6 +15,8 @@ export default function DetalleProfesor() {
   const [profesor, setProfesor] = useState(null);
   const [referencias, setReferencias] = useState([]);
   const [loading, setLoading] = useState(true);
+  // userVotes guardará para cada referencia el voto del usuario: "like" o "dislike"
+  const [userVotes, setUserVotes] = useState({});
 
   useEffect(() => {
     const profesorId = Array.isArray(id_profesor) ? id_profesor[0] : id_profesor;
@@ -43,33 +45,113 @@ export default function DetalleProfesor() {
   }, [id_profesor]);
 
   const handleLike = async (refId) => {
-    try {
-      await putLikeReferencia(refId);
-      setReferencias((prev) => {
-        const newState = prev.map((ref) =>
-          ref.id === refId ? { ...ref, likes: ref.likes + 1 } : ref
+    const currentVote = userVotes[refId]; // puede ser "like", "dislike" o undefined
+    if (currentVote === "like") {
+      // Si ya dio like, quitar el voto (lógica de "desvoto")
+      // Aquí podrías llamar a un endpoint para quitar el voto, si lo tienes,
+      // o simplemente actualizar el estado
+      try {
+        // Simulamos quitar el like (actualizando localmente)
+        setReferencias((prev) =>
+          prev.map((ref) =>
+            ref.id === refId ? { ...ref, likes: ref.likes - 1 } : ref
+          )
         );
-        newState.sort((a, b) => (b.likes + b.dislikes) - (a.likes + a.dislikes));
-        return newState;
-      });
-    } catch (error) {
-      console.error("Error al dar like:", error);
+        setUserVotes((prev) => {
+          const newVotes = { ...prev };
+          delete newVotes[refId];
+          return newVotes;
+        });
+      } catch (error) {
+        console.error("Error al quitar like:", error);
+      }
+    } else if (currentVote === "dislike") {
+      // Si ya había dado dislike, cambiar a like:
+      try {
+        // Primero, simulamos quitar el dislike y luego sumar el like
+        setReferencias((prev) =>
+          prev.map((ref) =>
+            ref.id === refId
+              ? { ...ref, dislikes: ref.dislikes - 1, likes: ref.likes + 1 }
+              : ref
+          )
+        );
+        // Actualizamos el estado para reflejar que ahora el voto es "like"
+        setUserVotes((prev) => ({ ...prev, [refId]: "like" }));
+        // Aquí podrías llamar a un endpoint de "cambio de voto" si lo tuvieras,
+        // o primero quitar el voto anterior y luego dar el nuevo.
+      } catch (error) {
+        console.error("Error al cambiar voto de dislike a like:", error);
+      }
+    } else {
+      // Si no ha votado, dar like:
+      try {
+        await putLikeReferencia(refId);
+        setReferencias((prev) =>
+          prev.map((ref) =>
+            ref.id === refId ? { ...ref, likes: ref.likes + 1 } : ref
+          )
+        );
+        setUserVotes((prev) => ({ ...prev, [refId]: "like" }));
+      } catch (error) {
+        console.error("Error al dar like:", error);
+      }
     }
+    // Ordenamos las referencias nuevamente (opcional)
+    setReferencias((prev) =>
+      [...prev].sort((a, b) => (b.likes + b.dislikes) - (a.likes + a.dislikes))
+    );
   };
 
   const handleDislike = async (refId) => {
-    try {
-      await putDislikeReferencia(refId);
-      setReferencias((prev) => {
-        const newState = prev.map((ref) =>
-          ref.id === refId ? { ...ref, dislikes: ref.dislikes + 1 } : ref
+    const currentVote = userVotes[refId];
+    if (currentVote === "dislike") {
+      // Quitar voto de dislike
+      try {
+        setReferencias((prev) =>
+          prev.map((ref) =>
+            ref.id === refId ? { ...ref, dislikes: ref.dislikes - 1 } : ref
+          )
         );
-        newState.sort((a, b) => (b.likes + b.dislikes) - (a.likes + a.dislikes));
-        return newState;
-      });
-    } catch (error) {
-      console.error("Error al dar dislike:", error);
+        setUserVotes((prev) => {
+          const newVotes = { ...prev };
+          delete newVotes[refId];
+          return newVotes;
+        });
+      } catch (error) {
+        console.error("Error al quitar dislike:", error);
+      }
+    } else if (currentVote === "like") {
+      // Cambiar de like a dislike:
+      try {
+        setReferencias((prev) =>
+          prev.map((ref) =>
+            ref.id === refId
+              ? { ...ref, likes: ref.likes - 1, dislikes: ref.dislikes + 1 }
+              : ref
+          )
+        );
+        setUserVotes((prev) => ({ ...prev, [refId]: "dislike" }));
+      } catch (error) {
+        console.error("Error al cambiar voto de like a dislike:", error);
+      }
+    } else {
+      // Si no ha votado, dar dislike:
+      try {
+        await putDislikeReferencia(refId);
+        setReferencias((prev) =>
+          prev.map((ref) =>
+            ref.id === refId ? { ...ref, dislikes: ref.dislikes + 1 } : ref
+          )
+        );
+        setUserVotes((prev) => ({ ...prev, [refId]: "dislike" }));
+      } catch (error) {
+        console.error("Error al dar dislike:", error);
+      }
     }
+    setReferencias((prev) =>
+      [...prev].sort((a, b) => (b.likes + b.dislikes) - (a.likes + a.dislikes))
+    );
   };
 
   if (loading) {

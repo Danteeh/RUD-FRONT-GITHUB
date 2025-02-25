@@ -1,6 +1,8 @@
 "use client";
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
+import Image from "next/image";
+import LogoReferenciasUDRecortado from "../assets/LogoReferenciasUDRecortado.png";
 import styles from "../assets/page.module.css";
 import { Table, TableTr } from "../components/Table";
 import { getProfesores, getRefDocente } from "../services/endpoints";
