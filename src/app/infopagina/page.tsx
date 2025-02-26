@@ -32,7 +32,7 @@ export default function InfoPagina() {
           <iframe 
             width="560" 
             height="315" 
-            src="https://www.youtube.com/embed/pZ-oEuWMszs" 
+            src="https://www.youtube.com/embed/JVVOf7f5wPY" 
             title="Tutorial de Uso" 
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
             allowFullScreen
