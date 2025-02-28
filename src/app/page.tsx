@@ -116,6 +116,7 @@ export default function Home() {
         <Link href="/">
           <h1 className={styles.title}>ReferenciasUD</h1>
         </Link>
+        <meta name="google-site-verification" content="0yLiNTX9zRBgVAohpSro_PHTHxWb6GjESKYiv-z1fKc" />
         <Link href="/infopagina">
           <button className={styles.button}>Sobre la Página</button>
         </Link>
