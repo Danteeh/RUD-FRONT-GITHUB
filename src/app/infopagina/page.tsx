@@ -1,8 +1,6 @@
 "use client";
 import Link from "next/link";
-import Image from "next/image";
 import styles from "../../assets/page.module.css";
-import QRNequi from "../../assets/QRNequi.png";
 
 export default function InfoPagina() {
 
@@ -39,8 +37,7 @@ export default function InfoPagina() {
           ></iframe>
         </div>
         <p>Contacto: ovocorporation53@gmail.com <br/><br/> 
-        Si gustas puedes invitarnos un café (QR Nequi): <br/><br/></p>
-        <Image src={QRNequi} alt="QR Nequi" width={225} height={250} />
+        Si gustas puedes ayudarnos compartiendo la página con tus amigos.<br/><br/></p>
       
       </div>
 
