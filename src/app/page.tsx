@@ -118,6 +118,8 @@ export default function Home() {
         </Link>
         <meta name="google-site-verification" content="0yLiNTX9zRBgVAohpSro_PHTHxWb6GjESKYiv-z1fKc" />
         <meta name="robots" content="index, follow" />
+        <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4151042232233150"
+     crossOrigin="anonymous"></script>
         <Link href="/infopagina">
           <button className={styles.button}>Sobre la Página</button>
         </Link>
