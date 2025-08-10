@@ -1,26 +1,43 @@
 "use client";
 import { useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import styles from "../../assets/page.module.css";
 import { getProfesores, addReferencia } from "../../services/endpoints";
 import StarRating from "../../components/StarRating/StarRating";
 import Link from "next/link";
 
 export default function Formulario() {
+  const searchParams = useSearchParams();
+  const nombreQuery = searchParams.get("nombre") || "";
+  const facultadQuery = searchParams.get("facultad") || "";
+  const idProfesorQuery = searchParams.get("id") || "";
+
   const [profesores, setProfesores] = useState([]);
   const [mensajeExito, setMensajeExito] = useState("");
 
   const [formValues, setFormValues] = useState({
-    nombre: "",
-    facultad: "",
+    id: idProfesorQuery,
+    nombre: nombreQuery,
+    facultad: facultadQuery,
     materia: "",
-    calificacion: 0,
-    recomendacion: "",
-    year: "",
-    periodo: "",
+    calificacion: 3, // mínimo 3 estrellas = 30 puntos
+    recomendacion: "Sí", // combo box por defecto
     comentario: "",
   });
 
   const MAX_WORDS = 350;
+  const MAX_CHARS = 1000; // límite de caracteres para evitar texto gigante sin espacios
+
+  useEffect(() => {
+    setFormValues((prev) => ({
+      ...prev,
+      id: idProfesorQuery,
+      nombre: nombreQuery,
+      facultad: facultadQuery,
+      calificacion: 3,
+      recomendacion: "Sí",
+    }));
+  }, [idProfesorQuery, nombreQuery, facultadQuery]);
 
   useEffect(() => {
     const fetchProfesores = async () => {
@@ -28,17 +45,6 @@ export default function Formulario() {
         const response = await getProfesores();
         const profesoresData = response.data;
         setProfesores(profesoresData);
-
-        // Si vienes desde la página de búsqueda con profesor seleccionado:
-        const savedProfesor = sessionStorage.getItem("profesorSeleccionado");
-        if (savedProfesor) {
-          const parsed = JSON.parse(savedProfesor);
-          setFormValues((prev) => ({
-            ...prev,
-            nombre: parsed.nombre,
-            facultad: parsed.facultad,
-          }));
-        }
       } catch (error) {
         console.error("Error al obtener profesores:", error);
       }
@@ -61,7 +67,7 @@ export default function Formulario() {
   const handleComentarioChange = (event) => {
     const { value } = event.target;
     const numeroPalabras = contarPalabras(value);
-    if (numeroPalabras <= MAX_WORDS) {
+    if (value.length <= MAX_CHARS && numeroPalabras <= MAX_WORDS) {
       setFormValues((prevValues) => ({
         ...prevValues,
         comentario: value,
@@ -70,9 +76,10 @@ export default function Formulario() {
   };
 
   const handleRatingChange = (rating) => {
+    const ratingSeguro = rating < 3 ? 3 : rating; // mínimo 3 estrellas
     setFormValues((prevValues) => ({
       ...prevValues,
-      calificacion: rating,
+      calificacion: ratingSeguro,
     }));
   };
 
@@ -83,9 +90,13 @@ export default function Formulario() {
         alert(`El comentario excede las ${MAX_WORDS} palabras.`);
         return;
       }
+      if (formValues.comentario.length > MAX_CHARS) {
+        alert(`El comentario excede el límite de ${MAX_CHARS} caracteres.`);
+        return;
+      }
 
       const profesorSeleccionado = profesores.find(
-        (p) => p.nombre === formValues.nombre
+        (p) => p.id.toString() === formValues.id.toString()
       );
 
       if (!profesorSeleccionado) {
@@ -108,19 +119,19 @@ export default function Formulario() {
         materia: formValues.materia,
         likes: 0,
         dislikes: 0,
+        recomendacion: formValues.recomendacion,
       };
 
       await addReferencia(referencia);
       setMensajeExito("Referencia subida con éxito");
 
       setFormValues({
+        id: formValues.id,
         nombre: formValues.nombre,
         facultad: formValues.facultad,
         materia: "",
-        calificacion: 0,
-        recomendacion: "",
-        year: "",
-        periodo: "",
+        calificacion: 3,
+        recomendacion: "Sí",
         comentario: "",
       });
 
@@ -132,9 +143,7 @@ export default function Formulario() {
 
   return (
     <div className={`${styles.containerflex} ${styles.containerAnimado}`}>
-      {mensajeExito && (
-        <div className={styles.mensajeExito}>{mensajeExito}</div>
-      )}
+      {mensajeExito && <div className={styles.mensajeExito}>{mensajeExito}</div>}
 
       <div className={styles.encabezado}>
         <Link href="/">
@@ -148,7 +157,6 @@ export default function Formulario() {
       <div className={styles.containerformulario}>
         <h1>Formulario de Referencia</h1>
 
-        {/* Nombre y Facultad en modo lectura */}
         <div className={styles.filaformulario}>
           <h2>Nombre del docente:</h2>
           <input
@@ -169,7 +177,6 @@ export default function Formulario() {
           />
         </div>
 
-        {/* Materia */}
         <div className={styles.filaformulario}>
           <h2>Materia:</h2>
           <input
@@ -182,50 +189,24 @@ export default function Formulario() {
           />
         </div>
 
-        {/* Calificación */}
         <div className={styles.filaformulario}>
           <h2>Calificación:</h2>
-          <StarRating
-            rating={formValues.calificacion}
-            onChange={handleRatingChange}
-          />
+          <StarRating rating={formValues.calificacion} onChange={handleRatingChange} />
         </div>
 
-        {/* Recomendación */}
         <div className={styles.filaforrecomendacion}>
           <h2>¿Recomendaría al docente?</h2>
-          <input
-            type="text"
-            className={styles.textinput}
+          <select
             name="recomendacion"
-            placeholder="Sí o No"
+            className={styles.textinput}
             value={formValues.recomendacion}
             onChange={handleInputChange}
-          />
+          >
+            <option value="Sí">Sí</option>
+            <option value="No">No</option>
+          </select>
         </div>
 
-        {/* Periodo */}
-        <div className={styles.filaforrecomendacion}>
-          <h2>Periodo:</h2>
-          <input
-            type="text"
-            className={styles.textinput}
-            name="year"
-            placeholder="Ej: 2024"
-            value={formValues.year}
-            onChange={handleInputChange}
-          />
-          <input
-            type="text"
-            className={styles.textinput}
-            name="periodo"
-            placeholder="Ej: 1, 2, 3"
-            value={formValues.periodo}
-            onChange={handleInputChange}
-          />
-        </div>
-
-        {/* Comentario */}
         <div className={styles.columnaformulario}>
           <h2>Comentario:</h2>
           <textarea
@@ -238,12 +219,14 @@ export default function Formulario() {
           <p
             style={{
               color:
-                contarPalabras(formValues.comentario) >= MAX_WORDS
+                contarPalabras(formValues.comentario) >= MAX_WORDS ||
+                formValues.comentario.length >= MAX_CHARS
                   ? "red"
                   : "black",
             }}
           >
-            {contarPalabras(formValues.comentario)} / {MAX_WORDS} palabras
+            {contarPalabras(formValues.comentario)} / {MAX_WORDS} palabras -{" "}
+            {formValues.comentario.length} / {MAX_CHARS} caracteres
           </p>
         </div>
 

@@ -3,21 +3,35 @@ import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import styles from "../../../assets/page.module.css";
-import { 
-  getProfesor, 
-  getRefDocente, 
-  putLikeReferencia, 
-  putDislikeReferencia 
+import {
+  getProfesor,
+  getRefDocente,
+  putLikeReferencia,
+  putDislikeReferencia,
 } from "../../../services/endpoints";
+
+const STORAGE_KEY = "userVotes";
 
 export default function DetalleProfesor() {
   const { id_profesor } = useParams();
   const [profesor, setProfesor] = useState(null);
   const [referencias, setReferencias] = useState([]);
   const [loading, setLoading] = useState(true);
-  // userVotes guardará para cada referencia el voto del usuario: "like" o "dislike"
   const [userVotes, setUserVotes] = useState({});
 
+  // Cargar votos guardados en localStorage al iniciar
+  useEffect(() => {
+    const votesStored = localStorage.getItem(STORAGE_KEY);
+    if (votesStored) {
+      try {
+        setUserVotes(JSON.parse(votesStored));
+      } catch {
+        setUserVotes({});
+      }
+    }
+  }, []);
+
+  // Cargar datos profesor y referencias
   useEffect(() => {
     const profesorId = Array.isArray(id_profesor) ? id_profesor[0] : id_profesor;
 
@@ -29,9 +43,8 @@ export default function DetalleProfesor() {
         ]);
 
         setProfesor(profesorResponse.data);
-        // Ordenar referencias por la suma de likes y dislikes de mayor a menor
         const refsOrdenadas = [...referenciasResponse.data].sort(
-          (a, b) => (b.likes + b.dislikes) - (a.likes + a.dislikes)
+          (a, b) => b.likes + b.dislikes - (a.likes + a.dislikes)
         );
         setReferencias(refsOrdenadas);
         setLoading(false);
@@ -44,108 +57,59 @@ export default function DetalleProfesor() {
     fetchData();
   }, [id_profesor]);
 
+  // Guardar voto localmente y en localStorage
+  const saveVote = (refId, vote) => {
+    setUserVotes((prev) => {
+      const newVotes = { ...prev, [refId]: vote };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(newVotes));
+      return newVotes;
+    });
+  };
+
   const handleLike = async (refId) => {
-    const currentVote = userVotes[refId];
-    if (currentVote === "like") {
-
-      try {
-
-        setReferencias((prev) =>
-          prev.map((ref) =>
-            ref.id === refId ? { ...ref, likes: ref.likes - 1 } : ref
-          )
-        );
-        setUserVotes((prev) => {
-          const newVotes = { ...prev };
-          delete newVotes[refId];
-          return newVotes;
-        });
-      } catch (error) {
-        console.error("Error al quitar like:", error);
-      }
-    } else if (currentVote === "dislike") {
-      try {
-
-        setReferencias((prev) =>
-          prev.map((ref) =>
-            ref.id === refId
-              ? { ...ref, dislikes: ref.dislikes - 1, likes: ref.likes + 1 }
-              : ref
-          )
-        );
-        setUserVotes((prev) => ({ ...prev, [refId]: "like" }));
-      } catch (error) {
-        console.error("Error al cambiar voto de dislike a like:", error);
-      }
-    } else {
-      // Si no ha votado, dar like:
-      try {
-        await putLikeReferencia(refId);
-        setReferencias((prev) =>
-          prev.map((ref) =>
-            ref.id === refId ? { ...ref, likes: ref.likes + 1 } : ref
-          )
-        );
-        setUserVotes((prev) => ({ ...prev, [refId]: "like" }));
-      } catch (error) {
-        console.error("Error al dar like:", error);
-      }
+    if (userVotes[refId]) {
+      // Ya votó, no cambiar voto
+      return;
     }
-    // Ordenamos las referencias nuevamente (opcional)
-    setReferencias((prev) =>
-      [...prev].sort((a, b) => (b.likes + b.dislikes) - (a.likes + a.dislikes))
-    );
+
+    try {
+      await putLikeReferencia(refId);
+      setReferencias((prev) =>
+        prev.map((ref) =>
+          ref.id === refId ? { ...ref, likes: ref.likes + 1 } : ref
+        )
+      );
+      saveVote(refId, "like");
+
+      setReferencias((prev) =>
+        [...prev].sort((a, b) => b.likes + b.dislikes - (a.likes + a.dislikes))
+      );
+    } catch (error) {
+      console.error("Error al dar like:", error);
+    }
   };
 
   const handleDislike = async (refId) => {
-    const currentVote = userVotes[refId];
-    if (currentVote === "dislike") {
-      // Quitar voto de dislike
-      try {
-        setReferencias((prev) =>
-          prev.map((ref) =>
-            ref.id === refId ? { ...ref, dislikes: ref.dislikes - 1 } : ref
-          )
-        );
-        setUserVotes((prev) => {
-          const newVotes = { ...prev };
-          delete newVotes[refId];
-          return newVotes;
-        });
-      } catch (error) {
-        console.error("Error al quitar dislike:", error);
-      }
-    } else if (currentVote === "like") {
-      // Cambiar de like a dislike:
-      try {
-        setReferencias((prev) =>
-          prev.map((ref) =>
-            ref.id === refId
-              ? { ...ref, likes: ref.likes - 1, dislikes: ref.dislikes + 1 }
-              : ref
-          )
-        );
-        setUserVotes((prev) => ({ ...prev, [refId]: "dislike" }));
-      } catch (error) {
-        console.error("Error al cambiar voto de like a dislike:", error);
-      }
-    } else {
-      // Si no ha votado, dar dislike:
-      try {
-        await putDislikeReferencia(refId);
-        setReferencias((prev) =>
-          prev.map((ref) =>
-            ref.id === refId ? { ...ref, dislikes: ref.dislikes + 1 } : ref
-          )
-        );
-        setUserVotes((prev) => ({ ...prev, [refId]: "dislike" }));
-      } catch (error) {
-        console.error("Error al dar dislike:", error);
-      }
+    if (userVotes[refId]) {
+      // Ya votó, no cambiar voto
+      return;
     }
-    setReferencias((prev) =>
-      [...prev].sort((a, b) => (b.likes + b.dislikes) - (a.likes + a.dislikes))
-    );
+
+    try {
+      await putDislikeReferencia(refId);
+      setReferencias((prev) =>
+        prev.map((ref) =>
+          ref.id === refId ? { ...ref, dislikes: ref.dislikes + 1 } : ref
+        )
+      );
+      saveVote(refId, "dislike");
+
+      setReferencias((prev) =>
+        [...prev].sort((a, b) => b.likes + b.dislikes - (a.likes + a.dislikes))
+      );
+    } catch (error) {
+      console.error("Error al dar dislike:", error);
+    }
   };
 
   if (loading) {
@@ -177,17 +141,28 @@ export default function DetalleProfesor() {
 
       <div className={styles.containerdetalle}>
         <div className={styles.containerflex}>
-          <h1>{profesor.promedio}/50</h1>
-          <h2>{profesor.nombre}</h2>
-          <h3>{referencias.length} referencias</h3>
-          <p>ID del Profesor: {id_profesor}</p>
+          <div className={styles.infoCard}>
+            <h1 className={styles.promedio}>{profesor.promedio}/50</h1>
+            <h2 className={styles.nombre}>{profesor.nombre}</h2>
+            <h3 className={styles.referencias}>{referencias.length} referencias</h3>
+            <span className={styles.badge}>ID: {id_profesor}</span>
+          </div>
         </div>
+      </div>
 
-        <div className={styles.containerflex}>
-          <Link href="/formulario">
-            <button className={styles.button}>Califica a este docente</button>
-          </Link>
-        </div>
+      <div className={styles.containerflex}>
+        <Link
+          href={{
+            pathname: "/formulario",
+            query: {
+              id: profesor.id,
+              nombre: profesor.nombre,
+              facultad: profesor.facultad,
+            },
+          }}
+        >
+          <button className={styles.button}>Califica a este docente</button>
+        </Link>
       </div>
 
       <div className={styles.containerreferencias}>
@@ -204,12 +179,28 @@ export default function DetalleProfesor() {
               <button
                 className={styles.button}
                 onClick={() => handleLike(referencia.id)}
+                disabled={Boolean(userVotes[referencia.id])}
+                style={{
+                  opacity: userVotes[referencia.id] === "like" ? 0.6 : 1,
+                  cursor: Boolean(userVotes[referencia.id])
+                    ? "not-allowed"
+                    : "pointer",
+                }}
+                aria-label="Dar like a referencia"
               >
                 {referencia.likes} 👍
               </button>
               <button
                 className={styles.button}
                 onClick={() => handleDislike(referencia.id)}
+                disabled={Boolean(userVotes[referencia.id])}
+                style={{
+                  opacity: userVotes[referencia.id] === "dislike" ? 0.6 : 1,
+                  cursor: Boolean(userVotes[referencia.id])
+                    ? "not-allowed"
+                    : "pointer",
+                }}
+                aria-label="Dar dislike a referencia"
               >
                 {referencia.dislikes} 👎
               </button>

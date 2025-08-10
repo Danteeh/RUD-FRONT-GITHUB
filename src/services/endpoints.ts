@@ -1,74 +1,62 @@
 import axios from "axios";
-import {Profesor} from "./profesor";
-import {Referencia} from "./referencia";
+import { Profesor } from "./profesor";
+import { Referencia } from "./referencia";
+const API_BASE = "http://localhost:8080";
 
-//GET
-  export async function getProfesores(): Promise<any> {
-    const response = await axios.get("https://app-rud-web-2c904861bbeb.herokuapp.com/apirud/v1/profesor");
-    return response;
-  }
+// GET
+export async function getProfesores(): Promise<any> {
+  return axios.get(`${API_BASE}/apirud/v1/profesor`);
+}
 
-  export async function getProfesor(profesorId: String): Promise<any> {
-    const response = await axios.get(`https://app-rud-web-2c904861bbeb.herokuapp.com/apirud/v1/profesor/${profesorId}`);
-    return response;
-  }
+export async function getProfesor(profesorId: string): Promise<any> {
+  return axios.get(`${API_BASE}/apirud/v1/profesor/${profesorId}`);
+}
 
-  export async function getReferencias(): Promise<any> {
-    const response = await axios.get("https://app-rud-web-2c904861bbeb.herokuapp.com/api/v1/referencia");
-    return response;
-  }
+export async function getReferencias(): Promise<any> {
+  return axios.get(`${API_BASE}/api/v1/referencia`);
+}
 
-  export async function getRefDocente(profesorId: String): Promise<any> {
-    const response = await axios.get(`https://app-rud-web-2c904861bbeb.herokuapp.com/api/v1/referencia/profesor/${profesorId}`);
-    return response;
-  }
+export async function getRefDocente(profesorId: string): Promise<any> {
+  return axios.get(`${API_BASE}/api/v1/referencia/profesor/${profesorId}`);
+}
 
-//POST
-  export async function addProfesor(profesor: Profesor): Promise<any> {
-    const response = await axios({
-      method: 'post',
-      url: 'https://app-rud-web-2c904861bbeb.herokuapp.com/apirud/v1/profesor',
-      headers: { 'Content-Type': 'application/json' },
-      data: profesor
-    });
-    return response;
-  }
+// POST
+export async function addProfesor(profesor: Profesor): Promise<any> {
+  return axios.post(`${API_BASE}/apirud/v1/profesor`, profesor, {
+    headers: { "Content-Type": "application/json" },
+  });
+}
 
-  export async function addReferencia(referencia: Referencia): Promise<any> {
-    const response = await axios({
-      method: 'post',
-      url: 'https://app-rud-web-2c904861bbeb.herokuapp.com/api/v1/referencia',
-      headers: { 'Content-Type': 'application/json' },
-      data: referencia
-    });
-    return response;
-  }
+export async function addReferencia(referencia: Referencia): Promise<any> {
+  return axios.post(`${API_BASE}/api/v1/referencia`, referencia, {
+    headers: { "Content-Type": "application/json" },
+  });
+}
 
 // PUT para like
-export async function putLikeReferencia(id: String) {
-  const response = await axios.put(`https://app-rud-web-2c904861bbeb.herokuapp.com/api/v1/referencia/${id}/like`);
-  return response;
+export async function putLikeReferencia(id: string) {
+  return axios.put(`${API_BASE}/api/v1/referencia/${id}/like`);
 }
 
 // PUT para dislike
-export async function putDislikeReferencia(id: String) {
-  const response = await axios.put(`https://app-rud-web-2c904861bbeb.herokuapp.com/api/v1/referencia/${id}/dislike`);
-  return response;
+export async function putDislikeReferencia(id: string) {
+  return axios.put(`${API_BASE}/api/v1/referencia/${id}/dislike`);
 }
 
-//DELETE
+// DELETE
+export async function deleteProfesor(profesorId: string): Promise<any> {
+  const response = await fetch(`${API_BASE}/apirud/v1/profesor/${profesorId}`, {
+    method: "DELETE",
+  });
+  return response.json();
+}
 
-  export async function deleteProfesor(profesorId: String): Promise<any> {
-    const response = await fetch(`http://localhost:8080/apirud/v1/profesor/${profesorId}`, {
-      method: 'DELETE',
-    });
-    return response.json();
-  }
-
-  export async function deleteReferencia(referenciaId: String): Promise<any> {
-    const response = await fetch(`http://localhost:8080/api/v1/referencia/${referenciaId}`, {
-      method: 'DELETE',
-    });
-    return response.json();
-  }
-
+export async function deleteReferencia(referenciaId: string): Promise<any> {
+  const response = await fetch(
+    `${API_BASE}/api/v1/referencia/${referenciaId}`,
+    {
+      method: "DELETE",
+    }
+  );
+  return response.json();
+}
