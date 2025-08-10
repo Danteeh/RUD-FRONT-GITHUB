@@ -1,13 +1,11 @@
 "use client";
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
-import Image from "next/image";
-import LogoReferenciasUDRecortado from "../assets/LogoReferenciasUDRecortado.png";
 import styles from "../assets/page.module.css";
+import { Hero } from "../components/Hero";
 import { Table, TableTr } from "../components/Table";
 import { getProfesores, getRefDocente } from "../services/endpoints";
 
-// Función para obtener la fecha más reciente de un arreglo de referencias
 const obtenerFechaMasReciente = (referencias) => {
   if (!referencias || referencias.length === 0) return "N/A";
   const fechas = referencias.map((ref) => new Date(ref.fechaHora).getTime());
@@ -26,20 +24,22 @@ export default function Home() {
   ];
 
   const [search, setSearch] = useState("");
-  const [profesores, setProfesores] = useState([]); // Lista completa de docentes (sin fechaRef aún)
-  const [filteredData, setFilteredData] = useState([]); // Lista filtrada para la tabla
+  const [profesores, setProfesores] = useState([]);
+  const [filteredData, setFilteredData] = useState([]);
   const [showTable, setShowTable] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const recordsPerPage = 20;
+  const [showSuggestions, setShowSuggestions] = useState(false);
+  const [selectedProfesor, setSelectedProfesor] = useState(null);
 
-  // Cargar la lista de docentes (básica) de forma inmediata para el autocompletado
+  const inputRef = useRef(null);
+
   useEffect(() => {
     const fetchProfesores = async () => {
       try {
         const response = await getProfesores();
-        const profesoresData = response.data;
-        setProfesores(profesoresData);
-        setFilteredData(profesoresData);
+        setProfesores(response.data);
+        setFilteredData(response.data);
       } catch (error) {
         console.error("Error al obtener profesores:", error);
       }
@@ -47,12 +47,17 @@ export default function Home() {
     fetchProfesores();
   }, []);
 
-  // Cada vez que cambie la página visible, se obtienen las referencias solo para esos docentes
+  const paginatedData = filteredData.slice(
+    (currentPage - 1) * recordsPerPage,
+    currentPage * recordsPerPage
+  );
+
+  const totalPages = Math.ceil(filteredData.length / recordsPerPage);
+
   useEffect(() => {
     const fetchReferencesForPage = async () => {
       const updatedTeachers = await Promise.all(
         paginatedData.map(async (teacher) => {
-          // Si ya se cargó la fecha, se omite la llamada
           if (teacher.fechaRef) return teacher;
           try {
             const refResponse = await getRefDocente(teacher.id);
@@ -64,24 +69,45 @@ export default function Home() {
           }
         })
       );
-      // Actualizamos los docentes filtrados con la fecha obtenida
-      setFilteredData((prevTeachers) =>
-        prevTeachers.map((teacher) => {
+
+      setFilteredData((prev) =>
+        prev.map((teacher) => {
           const updated = updatedTeachers.find((t) => t.id === teacher.id);
           return updated || teacher;
         })
       );
     };
 
-    // Si se muestra la tabla y hay docentes en la página, se hace la llamada
     if (showTable && paginatedData.length > 0) {
       fetchReferencesForPage();
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentPage, showTable]);
 
   const handleInputChange = (event) => {
     setSearch(event.target.value);
+    setShowSuggestions(true);
+    setSelectedProfesor(null); // Limpiar selección al escribir
+
+    if (inputRef.current) {
+      setTimeout(() => {
+        inputRef.current.focus();
+      }, 0);
+    }
+  };
+
+  const handleSuggestionClick = (name) => {
+    setSearch(name);
+    setShowSuggestions(false);
+
+    // Buscar el profesor seleccionado y guardarlo en el estado
+    const selected = profesores.find(
+      (p) => p.nombre.toLowerCase() === name.toLowerCase()
+    );
+    setSelectedProfesor(selected);
+
+    if (inputRef.current) {
+      inputRef.current.focus();
+    }
   };
 
   const handleSearch = () => {
@@ -101,59 +127,57 @@ export default function Home() {
     setCurrentPage((prevPage) => Math.max(prevPage - 1, 1));
   };
 
-  const paginatedData = filteredData.slice(
-    (currentPage - 1) * recordsPerPage,
-    currentPage * recordsPerPage
-  );
-
-  const totalPages = Math.ceil(filteredData.length / recordsPerPage);
-
-  const namesList = profesores.map((profesor) => profesor.nombre);
-
   return (
     <div className={styles.containerflex}>
       <div className={styles.encabezado}>
         <Link href="/">
           <h1 className={styles.title}>ReferenciasUD</h1>
         </Link>
-        <meta name="google-site-verification" content="0yLiNTX9zRBgVAohpSro_PHTHxWb6GjESKYiv-z1fKc" />
-        <meta name="robots" content="index, follow" />
-        <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4151042232233150"
-     crossOrigin="anonymous"></script>
         <Link href="/infopagina">
           <button className={styles.button}>Sobre la Página</button>
         </Link>
       </div>
 
       <main className={styles.main}>
-        <div className={styles.containerflex}>
-          <h1 className={styles.subtitle1}>
-            Referencias Profesores Universidad Distrital
-          </h1>
-        </div>
+        <Hero />
 
         <div className={styles.containerbuscar}>
-          <div className={styles.containerflex}>
-            <h1 className={styles.subtitle2}>Buscar profesor: </h1>
+          <label className={styles.labelbuscar}><b>Buscar profesor:</b></label>
+
+          <div className={styles.autocompleteWrapper}>
             <input
+              ref={inputRef}
               type="text"
               className={styles.textinput}
               placeholder="Escribe un nombre"
               value={search}
               onChange={handleInputChange}
-              list="professor-names"
+              onFocus={() => setShowSuggestions(true)}
             />
-            <datalist id="professor-names">
-              {namesList.map((name, index) => (
-                <option key={index} value={name} />
-              ))}
-            </datalist>
+
+            {showSuggestions && search.trim() !== "" && (
+              <ul className={styles.autocompleteList}>
+                {profesores
+                  .filter((p) =>
+                    p.nombre.toLowerCase().includes(search.toLowerCase())
+                  )
+                  .slice(0, 5)
+                  .map((p) => (
+                    <li
+                      key={p.id}
+                      className={styles.autocompleteItem}
+                      onClick={() => handleSuggestionClick(p.nombre)}
+                    >
+                      {p.nombre}
+                    </li>
+                  ))}
+              </ul>
+            )}
           </div>
-          <div>
-            <button className={styles.button} onClick={handleSearch}>
-              Buscar
-            </button>
-          </div>
+
+          <button className={styles.button} onClick={handleSearch}>
+            Buscar
+          </button>
         </div>
 
         {showTable && (
@@ -177,12 +201,22 @@ export default function Home() {
             ) : (
               <div className={styles.noResults}>
                 <p>No se encontró el profesor.</p>
-                <Link href="/formulario">
-                  <button className={styles.button}>Llenar Formulario</button>
-                </Link>
-              </div>
-            )}
-
+                {/* Solo mostrar el botón si se seleccionó un profesor de la lista */}
+                {selectedProfesor && (
+                      <Link
+                        href={{
+                          pathname: "/formulario",
+                          query: {
+                            nombre: selectedProfesor.nombre,
+                            facultad: selectedProfesor.facultad,
+                          },
+                        }}
+                      >
+                        <button className={styles.button}>Llenar Formulario</button>
+                      </Link>
+                    )}
+             </div>
+              )}
             {filteredData.length > recordsPerPage && (
               <div className={styles.pagination}>
                 <button

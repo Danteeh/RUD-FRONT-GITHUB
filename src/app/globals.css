@@ -1,14 +1,16 @@
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --beige-fondo: #FAD89B;
+  --verde-oruga: #4CAF50;
+  --azul-cinta: #1B5E9E;
+  --azul-cinta-hover: #16497D;
+  --gris-contorno: #333333;
+  --blanco: #FFFFFF;
+
+  --background: var(--beige-fondo);
+  --foreground: var(--gris-contorno);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
+/* 🔥 Elimina el bloque oscuro, no lo necesitas */
 
 html,
 body {
@@ -35,8 +37,3 @@ a {
   text-decoration: none;
 }
 
-@media (prefers-color-scheme: dark) {
-  html {
-    color-scheme: dark;
-  }
-}

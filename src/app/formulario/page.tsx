@@ -7,30 +7,38 @@ import Link from "next/link";
 
 export default function Formulario() {
   const [profesores, setProfesores] = useState([]);
-  const [filteredData, setFilteredData] = useState([]);
   const [mensajeExito, setMensajeExito] = useState("");
+
   const [formValues, setFormValues] = useState({
     nombre: "",
     facultad: "",
     materia: "",
-    calificacion: "",
+    calificacion: 0,
     recomendacion: "",
     year: "",
     periodo: "",
     comentario: "",
   });
 
+  const MAX_WORDS = 350;
+
   useEffect(() => {
     const fetchProfesores = async () => {
       try {
         const response = await getProfesores();
         const profesoresData = response.data;
-        const uniqueProfesores = profesoresData.filter(
-          (profesor, index, self) =>
-            index === self.findIndex((p) => p.nombre === profesor.nombre)
-        );
-        setProfesores(uniqueProfesores);
-        setFilteredData(uniqueProfesores);
+        setProfesores(profesoresData);
+
+        // Si vienes desde la página de búsqueda con profesor seleccionado:
+        const savedProfesor = sessionStorage.getItem("profesorSeleccionado");
+        if (savedProfesor) {
+          const parsed = JSON.parse(savedProfesor);
+          setFormValues((prev) => ({
+            ...prev,
+            nombre: parsed.nombre,
+            facultad: parsed.facultad,
+          }));
+        }
       } catch (error) {
         console.error("Error al obtener profesores:", error);
       }
@@ -38,39 +46,9 @@ export default function Formulario() {
     fetchProfesores();
   }, []);
 
-  const namesList = profesores.map((profesor) => profesor.nombre);
-  const facultades = [
-    { nombre: "Ingeniería" },
-    { nombre: "Artes - ASAB" },
-    { nombre: "Ciencias Matemáticas y Naturales" },
-    { nombre: "Ciencias y Educación" },
-    { nombre: "Medio Ambiente y Recursos Naturales" },
-    { nombre: "Tecnológica" },
-  ];
-  const materias = [
-    { nombre: "Cálculo diferencial" },
-    { nombre: "Ecuaciones diferenciales" },
-    { nombre: "Programación avanzada" },
-    { nombre: "Seminario de ingeniería" },
-    { nombre: "Programación orientada a objetos" },
-    { nombre: "Probabilidad" },
-  ];
-  const binaria = [{ nombre: "Sí" }, { nombre: "No" }];
-  const year = [
-    { nombre: "2025" },
-    { nombre: "2024" },
-    { nombre: "2023" },
-    { nombre: "2022" },
-    { nombre: "2021" },
-    { nombre: "2020" },
-  ];
-  const periodo = [{ nombre: "1" }, { nombre: "2" }, { nombre: "3" }];
-
-  const ListaFacultades = facultades.map((facultad) => facultad.nombre);
-  const ListaMaterias = materias.map((materia) => materia.nombre);
-  const ListaBinaria = binaria.map((bin) => bin.nombre);
-  const ListaYear = year.map((y) => y.nombre);
-  const ListaPeriodo = periodo.map((p) => p.nombre);
+  const contarPalabras = (texto) => {
+    return texto.trim().split(/\s+/).filter(Boolean).length;
+  };
 
   const handleInputChange = (event) => {
     const { name, value } = event.target;
@@ -78,6 +56,17 @@ export default function Formulario() {
       ...prevValues,
       [name]: value,
     }));
+  };
+
+  const handleComentarioChange = (event) => {
+    const { value } = event.target;
+    const numeroPalabras = contarPalabras(value);
+    if (numeroPalabras <= MAX_WORDS) {
+      setFormValues((prevValues) => ({
+        ...prevValues,
+        comentario: value,
+      }));
+    }
   };
 
   const handleRatingChange = (rating) => {
@@ -89,66 +78,64 @@ export default function Formulario() {
 
   const handleSubmit = async () => {
     try {
-      const calificacionMultiplicada = Number(formValues.calificacion) * 10;
-      // Encuentra el profesor seleccionado por nombre
-      const profesorSeleccionado = profesores.find(
-        (profesor) => profesor.nombre === formValues.nombre
-      );
-  
-      if (!profesorSeleccionado) {
-        alert("Por favor selecciona un nombre de profesor válido.");
+      const numeroPalabras = contarPalabras(formValues.comentario);
+      if (numeroPalabras > MAX_WORDS) {
+        alert(`El comentario excede las ${MAX_WORDS} palabras.`);
         return;
       }
-  
+
+      const profesorSeleccionado = profesores.find(
+        (p) => p.nombre === formValues.nombre
+      );
+
+      if (!profesorSeleccionado) {
+        alert("El profesor seleccionado no existe.");
+        return;
+      }
+
       const referencia = {
         id: 0,
         profesor: {
           id: profesorSeleccionado.id,
           nombre: formValues.nombre,
           facultad: formValues.facultad,
-          promedio: calificacionMultiplicada,
-          // Se conserva la lista de materias en el objeto profesor si es necesario
+          promedio: formValues.calificacion * 10,
           materias: [formValues.materia],
         },
         texto: formValues.comentario,
         fechaHora: new Date().toISOString(),
-        puntaje: calificacionMultiplicada,
-        // Nuevo campo a nivel de referencia:
+        puntaje: formValues.calificacion * 10,
         materia: formValues.materia,
         likes: 0,
         dislikes: 0,
       };
-  
-      console.log("Referencia a enviar:", JSON.stringify(referencia, null, 2));
-      const response = await addReferencia(referencia);
-      console.log("Referencia añadida con éxito:", response.data);
-  
-      // Mostrar mensaje de éxito y limpiar el formulario
-      setMensajeExito("Referencia subida con exito");
+
+      await addReferencia(referencia);
+      setMensajeExito("Referencia subida con éxito");
+
       setFormValues({
-        nombre: "",
-        facultad: "",
+        nombre: formValues.nombre,
+        facultad: formValues.facultad,
         materia: "",
-        calificacion: "",
+        calificacion: 0,
         recomendacion: "",
         year: "",
         periodo: "",
         comentario: "",
       });
-  
-      // Ocultar mensaje después de 3 segundos
+
       setTimeout(() => setMensajeExito(""), 3000);
     } catch (error) {
-      console.error("Error al añadir la referencia:", error);
+      console.error("Error al añadir referencia:", error);
     }
   };
 
   return (
-    <div className={styles.containerflex}>
-      {/* Mensaje de éxito */}
+    <div className={`${styles.containerflex} ${styles.containerAnimado}`}>
       {mensajeExito && (
         <div className={styles.mensajeExito}>{mensajeExito}</div>
       )}
+
       <div className={styles.encabezado}>
         <Link href="/">
           <h1 className={styles.title}>ReferenciasUD</h1>
@@ -159,43 +146,27 @@ export default function Formulario() {
       </div>
 
       <div className={styles.containerformulario}>
-        <h1>Ingrese los datos del docente</h1>
-        {/* Nombre */}
+        <h1>Formulario de Referencia</h1>
+
+        {/* Nombre y Facultad en modo lectura */}
         <div className={styles.filaformulario}>
-          <h2>Nombre docente:</h2>
+          <h2>Nombre del docente:</h2>
           <input
-            type="text"
             className={styles.textinput}
-            placeholder="Escribe un nombre"
             name="nombre"
             value={formValues.nombre}
-            onChange={handleInputChange}
-            list="professor-names"
+            readOnly
           />
-          <datalist id="professor-names">
-            {namesList.map((name, index) => (
-              <option key={index} value={name} />
-            ))}
-          </datalist>
         </div>
 
-        {/* Facultad */}
         <div className={styles.filaformulario}>
           <h2>Facultad:</h2>
           <input
-            type="text"
             className={styles.textinput}
-            placeholder="Escribe la facultad"
             name="facultad"
             value={formValues.facultad}
-            onChange={handleInputChange}
-            list="faculties-names"
+            readOnly
           />
-          <datalist id="faculties-names">
-            {ListaFacultades.map((name, index) => (
-              <option key={index} value={name} />
-            ))}
-          </datalist>
         </div>
 
         {/* Materia */}
@@ -204,17 +175,11 @@ export default function Formulario() {
           <input
             type="text"
             className={styles.textinput}
-            placeholder="Escribe la materia vista"
             name="materia"
+            placeholder="Ej: Cálculo diferencial"
             value={formValues.materia}
             onChange={handleInputChange}
-            list="materias-names"
           />
-          <datalist id="materias-names">
-            {ListaMaterias.map((name, index) => (
-              <option key={index} value={name} />
-            ))}
-          </datalist>
         </div>
 
         {/* Calificación */}
@@ -228,68 +193,58 @@ export default function Formulario() {
 
         {/* Recomendación */}
         <div className={styles.filaforrecomendacion}>
-          <h2>¿Recomendaría ver la materia con el profesor?</h2>
+          <h2>¿Recomendaría al docente?</h2>
           <input
             type="text"
             className={styles.textinput}
-            placeholder="Sí o No"
             name="recomendacion"
+            placeholder="Sí o No"
             value={formValues.recomendacion}
             onChange={handleInputChange}
-            list="binaria-names"
           />
-          <datalist id="binaria-names">
-            {ListaBinaria.map((name, index) => (
-              <option key={index} value={name} />
-            ))}
-          </datalist>
         </div>
 
         {/* Periodo */}
         <div className={styles.filaforrecomendacion}>
-          <h2>Periodo semestral:</h2>
+          <h2>Periodo:</h2>
           <input
             type="text"
             className={styles.textinput}
-            placeholder="Ej: 2024"
             name="year"
+            placeholder="Ej: 2024"
             value={formValues.year}
             onChange={handleInputChange}
-            list="year-names"
           />
-          <datalist id="year-names">
-            {ListaYear.map((name, index) => (
-              <option key={index} value={name} />
-            ))}
-          </datalist>
-
           <input
             type="text"
             className={styles.textinput}
-            placeholder="Ej: 1,2,3"
             name="periodo"
+            placeholder="Ej: 1, 2, 3"
             value={formValues.periodo}
             onChange={handleInputChange}
-            list="periodo-names"
           />
-          <datalist id="periodo-names">
-            {ListaPeriodo.map((name, index) => (
-              <option key={index} value={name} />
-            ))}
-          </datalist>
         </div>
 
         {/* Comentario */}
         <div className={styles.columnaformulario}>
-          <h2>Comentario sobre el docente:</h2>
-          {/* Se utiliza un textarea para permitir múltiples líneas */}
+          <h2>Comentario:</h2>
           <textarea
-            className={styles.comentario}
-            placeholder="Escribe un comentario"
+            className={styles.comentarioFijo}
             name="comentario"
+            placeholder="Escribe un comentario (máx 350 palabras)"
             value={formValues.comentario}
-            onChange={handleInputChange}
-          ></textarea>
+            onChange={handleComentarioChange}
+          />
+          <p
+            style={{
+              color:
+                contarPalabras(formValues.comentario) >= MAX_WORDS
+                  ? "red"
+                  : "black",
+            }}
+          >
+            {contarPalabras(formValues.comentario)} / {MAX_WORDS} palabras
+          </p>
         </div>
 
         <div className={styles.filaformulario}>

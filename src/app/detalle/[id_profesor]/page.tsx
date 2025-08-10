@@ -45,13 +45,11 @@ export default function DetalleProfesor() {
   }, [id_profesor]);
 
   const handleLike = async (refId) => {
-    const currentVote = userVotes[refId]; // puede ser "like", "dislike" o undefined
+    const currentVote = userVotes[refId];
     if (currentVote === "like") {
-      // Si ya dio like, quitar el voto (lógica de "desvoto")
-      // Aquí podrías llamar a un endpoint para quitar el voto, si lo tienes,
-      // o simplemente actualizar el estado
+
       try {
-        // Simulamos quitar el like (actualizando localmente)
+
         setReferencias((prev) =>
           prev.map((ref) =>
             ref.id === refId ? { ...ref, likes: ref.likes - 1 } : ref
@@ -66,9 +64,8 @@ export default function DetalleProfesor() {
         console.error("Error al quitar like:", error);
       }
     } else if (currentVote === "dislike") {
-      // Si ya había dado dislike, cambiar a like:
       try {
-        // Primero, simulamos quitar el dislike y luego sumar el like
+
         setReferencias((prev) =>
           prev.map((ref) =>
             ref.id === refId
@@ -76,10 +73,7 @@ export default function DetalleProfesor() {
               : ref
           )
         );
-        // Actualizamos el estado para reflejar que ahora el voto es "like"
         setUserVotes((prev) => ({ ...prev, [refId]: "like" }));
-        // Aquí podrías llamar a un endpoint de "cambio de voto" si lo tuvieras,
-        // o primero quitar el voto anterior y luego dar el nuevo.
       } catch (error) {
         console.error("Error al cambiar voto de dislike a like:", error);
       }
