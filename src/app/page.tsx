@@ -4,6 +4,7 @@ import Link from "next/link";
 import styles from "../assets/page.module.css";
 import { Hero } from "../components/Hero";
 import { Table, TableTr } from "../components/Table";
+import { getProfesores } from "../services/endpoints";
 
 export default function Home() {
   const headers = [
@@ -25,18 +26,16 @@ export default function Home() {
   const blurTimeoutRef = useRef(null);
 
   useEffect(() => {
-    fetch("http://localhost:8080/apirud/v1/profesor")
-      .then((res) => {
-        if (!res.ok) {
-          throw new Error(`Error en la solicitud: ${res.status}`);
-        }
-        return res.json();
-      })
+    getProfesores()
       .then((data) => {
-        setProfesores(data);
-        setFilteredData(data);
+        // Filtrar profesores con nombre válido
+        const validData = data.filter(p => p.nombre && p.nombre !== null);
+        setProfesores(validData);
+        setFilteredData(validData);
       })
-      .catch((err) => console.error("Error al cargar profesores:", err));
+      .catch((err) => {
+        console.error("Error al cargar profesores:", err);
+      });
   }, []);
 
   const paginatedData = filteredData.slice(
@@ -54,6 +53,7 @@ export default function Home() {
       setFilteredData(profesores);
     } else {
       const filtered = profesores.filter((profesor) =>
+        profesor.nombre &&
         profesor.nombre.toLowerCase().includes(value.toLowerCase())
       );
       setFilteredData(filtered);
@@ -88,8 +88,10 @@ export default function Home() {
     search.trim() === ""
       ? []
       : profesores
-          .filter((p) =>
-            p.nombre.toLowerCase().includes(search.toLowerCase())
+          .filter(
+            (p) =>
+              p.nombre &&
+              p.nombre.toLowerCase().includes(search.toLowerCase())
           )
           .slice(0, 5);
 
@@ -143,7 +145,6 @@ export default function Home() {
           </div>
         </div>
 
-        {/* Tabla SIEMPRE visible */}
         <div className={styles.containertable}>
           {filteredData.length > 0 ? (
             <Table headers={headers}>

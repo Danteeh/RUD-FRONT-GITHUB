@@ -26,7 +26,7 @@ export default function Formulario() {
   });
 
   const MAX_WORDS = 350;
-  const MAX_CHARS = 1000; // límite de caracteres para evitar texto gigante sin espacios
+  const MAX_CHARS = 1000;
 
   useEffect(() => {
     setFormValues((prev) => ({
@@ -42,8 +42,7 @@ export default function Formulario() {
   useEffect(() => {
     const fetchProfesores = async () => {
       try {
-        const response = await getProfesores();
-        const profesoresData = response.data;
+        const profesoresData = await getProfesores();
         setProfesores(profesoresData);
       } catch (error) {
         console.error("Error al obtener profesores:", error);
@@ -76,7 +75,7 @@ export default function Formulario() {
   };
 
   const handleRatingChange = (rating) => {
-    const ratingSeguro = rating < 3 ? 3 : rating; // mínimo 3 estrellas
+    const ratingSeguro = rating < 3 ? 3 : rating;
     setFormValues((prevValues) => ({
       ...prevValues,
       calificacion: ratingSeguro,
@@ -108,19 +107,22 @@ export default function Formulario() {
         id: 0,
         profesor: {
           id: profesorSeleccionado.id,
-          nombre: formValues.nombre,
-          facultad: formValues.facultad,
+          nombre: formValues.nombre || "string",
+          facultad: formValues.facultad || "string",
           promedio: formValues.calificacion * 10,
-          materias: [formValues.materia],
+          materiasJson: JSON.stringify([formValues.materia || "string"]),
+          materias: [formValues.materia || "string"],
         },
-        texto: formValues.comentario,
+        texto: formValues.comentario || "string",
         fechaHora: new Date().toISOString(),
         puntaje: formValues.calificacion * 10,
-        materia: formValues.materia,
         likes: 0,
         dislikes: 0,
-        recomendacion: formValues.recomendacion,
+        materia: formValues.materia || "string",
+        recomendacion: formValues.recomendacion || "Sí",
       };
+
+      console.log("Referencia a enviar:", JSON.stringify(referencia, null, 2));
 
       await addReferencia(referencia);
       setMensajeExito("Referencia subida con éxito");
@@ -138,6 +140,7 @@ export default function Formulario() {
       setTimeout(() => setMensajeExito(""), 3000);
     } catch (error) {
       console.error("Error al añadir referencia:", error);
+      alert("Error al enviar la referencia. Intenta de nuevo más tarde.");
     }
   };
 
@@ -191,7 +194,10 @@ export default function Formulario() {
 
         <div className={styles.filaformulario}>
           <h2>Calificación:</h2>
-          <StarRating rating={formValues.calificacion} onChange={handleRatingChange} />
+          <StarRating
+            rating={formValues.calificacion}
+            onChange={handleRatingChange}
+          />
         </div>
 
         <div className={styles.filaforrecomendacion}>

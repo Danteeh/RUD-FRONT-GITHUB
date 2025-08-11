@@ -37,14 +37,18 @@ export default function DetalleProfesor() {
 
     const fetchData = async () => {
       try {
-        const [profesorResponse, referenciasResponse] = await Promise.all([
-          getProfesor(profesorId),
-          getRefDocente(profesorId),
-        ]);
+        const profesorResponse = await getProfesor(profesorId);
+        const referenciasResponse = await getRefDocente(profesorId);
 
-        setProfesor(profesorResponse.data);
-        const refsOrdenadas = [...referenciasResponse.data].sort(
-          (a, b) => b.likes + b.dislikes - (a.likes + a.dislikes)
+        // Como los endpoints devuelven ya el JSON, no .data
+        setProfesor(profesorResponse);
+
+        // Aseguramos que referenciasResponse sea array
+        const refs = Array.isArray(referenciasResponse) ? referenciasResponse : [];
+        
+        // Ordenar por suma likes+dislikes desc
+        const refsOrdenadas = [...refs].sort(
+          (a, b) => (b.likes + b.dislikes) - (a.likes + a.dislikes)
         );
         setReferencias(refsOrdenadas);
         setLoading(false);
@@ -68,21 +72,20 @@ export default function DetalleProfesor() {
 
   const handleLike = async (refId) => {
     if (userVotes[refId]) {
-      // Ya votó, no cambiar voto
-      return;
+      return; // ya votó
     }
 
     try {
       await putLikeReferencia(refId);
       setReferencias((prev) =>
         prev.map((ref) =>
-          ref.id === refId ? { ...ref, likes: ref.likes + 1 } : ref
+          ref.id === refId ? { ...ref, likes: (ref.likes || 0) + 1 } : ref
         )
       );
       saveVote(refId, "like");
 
       setReferencias((prev) =>
-        [...prev].sort((a, b) => b.likes + b.dislikes - (a.likes + a.dislikes))
+        [...prev].sort((a, b) => (b.likes + b.dislikes) - (a.likes + a.dislikes))
       );
     } catch (error) {
       console.error("Error al dar like:", error);
@@ -91,21 +94,20 @@ export default function DetalleProfesor() {
 
   const handleDislike = async (refId) => {
     if (userVotes[refId]) {
-      // Ya votó, no cambiar voto
-      return;
+      return; // ya votó
     }
 
     try {
       await putDislikeReferencia(refId);
       setReferencias((prev) =>
         prev.map((ref) =>
-          ref.id === refId ? { ...ref, dislikes: ref.dislikes + 1 } : ref
+          ref.id === refId ? { ...ref, dislikes: (ref.dislikes || 0) + 1 } : ref
         )
       );
       saveVote(refId, "dislike");
 
       setReferencias((prev) =>
-        [...prev].sort((a, b) => b.likes + b.dislikes - (a.likes + a.dislikes))
+        [...prev].sort((a, b) => (b.likes + b.dislikes) - (a.likes + a.dislikes))
       );
     } catch (error) {
       console.error("Error al dar dislike:", error);
@@ -174,7 +176,7 @@ export default function DetalleProfesor() {
               </p>
               <p>
                 <strong>¿Recomendaría ver la materia con el profesor?:</strong>{" "}
-                {referencia.puntaje > 25 ? "Sí" : "No"}
+                {referencia.recomendacion === "Sí" ? "Sí" : "No"}
               </p>
               <button
                 className={styles.button}
@@ -188,7 +190,7 @@ export default function DetalleProfesor() {
                 }}
                 aria-label="Dar like a referencia"
               >
-                {referencia.likes} 👍
+                {referencia.likes || 0} 👍
               </button>
               <button
                 className={styles.button}
@@ -202,16 +204,18 @@ export default function DetalleProfesor() {
                 }}
                 aria-label="Dar dislike a referencia"
               >
-                {referencia.dislikes} 👎
+                {referencia.dislikes || 0} 👎
               </button>
             </div>
             <div className={styles.columna2}>
               <p>
                 <strong>Fecha:</strong>{" "}
-                {new Date(referencia.fechaHora).toLocaleDateString("es-ES")}
+                {referencia.fechaHora
+                  ? new Date(referencia.fechaHora).toLocaleDateString("es-ES")
+                  : "No disponible"}
               </p>
               <p>
-                <strong>Materia:</strong> {referencia.materia}
+                <strong>Materia:</strong> {referencia.materia || "No especificada"}
               </p>
               <p>
                 <strong>Comentario:</strong> {referencia.texto}
