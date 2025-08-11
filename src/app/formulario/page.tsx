@@ -1,12 +1,12 @@
 "use client";
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import styles from "../../assets/page.module.css";
 import { getProfesores, addReferencia } from "../../services/endpoints";
 import StarRating from "../../components/StarRating/StarRating";
 import Link from "next/link";
 
-export default function Formulario() {
+function FormularioContent() {
   const searchParams = useSearchParams();
   const nombreQuery = searchParams.get("nombre") || "";
   const facultadQuery = searchParams.get("facultad") || "";
@@ -20,8 +20,8 @@ export default function Formulario() {
     nombre: nombreQuery,
     facultad: facultadQuery,
     materia: "",
-    calificacion: 3, // mínimo 3 estrellas = 30 puntos
-    recomendacion: "Sí", // combo box por defecto
+    calificacion: 3,
+    recomendacion: "Sí",
     comentario: "",
   });
 
@@ -243,5 +243,13 @@ export default function Formulario() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function Formulario() {
+  return (
+    <Suspense fallback={<div>Cargando formulario...</div>}>
+      <FormularioContent />
+    </Suspense>
   );
 }
