@@ -1,7 +1,7 @@
 import { Profesor } from "./profesor";
 import { Referencia } from "./referencia";
 
-const API_BASE = "https://forty-geese-argue.loca.lt/";
+const API_BASE = "https://rudserver.loca.lt/";
 
 async function handleResponse(response: Response) {
   if (!response.ok) {
